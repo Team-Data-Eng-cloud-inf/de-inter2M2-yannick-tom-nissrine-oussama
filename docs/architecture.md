@@ -5,39 +5,88 @@
 
 ## Context
 
-What Albert's Marketplace needs from its data platform, in three to five
-sentences: who uses the data, for what, how fresh it must be, and under which
-constraints.
+Albert's Marketplace is a European online marketplace for beauty products whose
+only record of the business is an operational PostgreSQL database and a live
+clickstream on Kafka. The ML team needs units sold per product, per country, per
+day to forecast demand; finance, operations and marketing need revenue,
+deliveries and conversion from the same data. Every known consumer is served by
+data refreshed **daily**, so the platform is batch-first. The constraints are
+the data itself, which is duplicated and dirty on purpose and holds plaintext
+passwords and card numbers, and the fact that no analytical query may run
+against the database that takes customers' orders.
 
 ## Target architecture
 
 ```mermaid
 flowchart LR
-  sources[(Source systems)] --> bronze[(Bronze)]
-  bronze --> silver[(Silver)]
-  silver --> gold[(Gold)]
-  gold --> consumers[Consumers]
+  subgraph SRC["Sources: Albert's Marketplace"]
+    PG[("PostgreSQL<br/>operational DB")]
+    KF[["Kafka<br/>topic clickstream"]]
+    CSV["Legacy CSV export<br/>one-off"]
+  end
+
+  subgraph ING["Ingestion · L03"]
+    EXT["Batch / CDC extract<br/>pwd, card_no, cvv excluded"]
+    CON["Stream consumer<br/>schema check + DLQ"]
+    ONE["One-off load"]
+  end
+
+  subgraph LAKE["Cloud Storage · europe-west1"]
+    BRZ[("Bronze<br/>partitioned Parquet<br/>unchanged")]
+  end
+
+  subgraph DWH["BigQuery · europe-west1"]
+    SLV[("Silver<br/>dbt staging<br/>deduplicated, typed")]
+    GLD[("Gold<br/>dbt marts<br/>star schemas")]
+  end
+
+  subgraph USE["Consumers"]
+    ML["ML team<br/>daily demand"]
+    FIN["Finance<br/>revenue"]
+    OPS["Ops / Marketing<br/>deliveries, funnel"]
+  end
+
+  PG --> EXT --> BRZ
+  KF --> CON --> BRZ
+  CSV --> ONE --> BRZ
+  BRZ -->|load| SLV --> GLD
+  GLD --> ML
+  GLD --> FIN
+  GLD --> OPS
+
+  AF{{"Airflow · L07<br/>schedules every job"}} -.-> ING
+  AF -.-> DWH
+  TF{{"Terraform · L08<br/>declares bucket, datasets, IAM"}} -.-> LAKE
+  TF -.-> DWH
 ```
 
-Replace this placeholder with your group's diagram. Name each technology once
-your group has chosen it, and link the ADR that chose it.
+Two-tier: a lake for raw data, a warehouse for what people query —
+[ADR-0001](adr/0001-target-architecture.md). Technologies after Cloud Storage
+and BigQuery are the course's planned stack; each one gets its own ADR in the
+lesson that builds it.
+
+**Two rules the diagram encodes:**
+- Consumers read **gold only**. Nobody queries bronze or the operational
+  database for analytics.
+- Passwords and card numbers **never reach bronze**: they are excluded at
+  ingestion, not filtered downstream.
 
 ## Layers
 
 | Layer | What lands here | What it guarantees | Who reads it |
 |---|---|---|---|
-| Bronze | | | |
-| Silver | | | |
-| Gold | | | |
+| Bronze | Every source exactly as it arrived: tables from PostgreSQL, clickstream events, the legacy CSV extract, as partitioned Parquet in Cloud Storage | Nothing is cleaned, deduplicated or dropped, so any later layer can be rebuilt from it. Append-only. Secret columns (`pwd`, `card_no`, `cvv`) are never present | The loading jobs only. No person, no dashboard |
+| Silver | One staging model per source table, in BigQuery, built by dbt | Typed columns, one agreed version of each record: duplicate orders removed, phones as text, NA-like strings turned into nulls. Each known defect fixed in exactly one model | Gold models and engineers |
+| Gold | Star schemas: facts at declared grains (e.g. `fct_daily_demand`, `fct_order_items`) and their dimensions (`dim_product`, `dim_date`, …) | Every fact table states its grain and has a uniqueness test on it; relationships across the star are tested; personal data limited to what a consumer needs (country, not address) | ML team, finance, operations, marketing |
 
 ## Decisions
 
 | ADR | Decision | Status |
 |---|---|---|
-| [0001](adr/0001-target-architecture.md) | | |
+| [0001](adr/0001-target-architecture.md) | Two-tier: Cloud Storage lake for bronze, BigQuery warehouse for silver and gold | accepted |
 
 ## Change log
 
 | Lesson | What changed |
 |---|---|
-| L01 | First version |
+| L01 | First version: target architecture, layer guarantees |
