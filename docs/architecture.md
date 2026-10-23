@@ -7,11 +7,12 @@
 
 Albert's Marketplace is a European online marketplace for beauty products whose
 only record of the business is an operational PostgreSQL database and a live
-clickstream on Kafka. The ML team needs units sold per product, per country, per
-day to forecast demand; finance, operations and marketing need revenue,
-deliveries and conversion from the same data. Every known consumer is served by
-data refreshed **daily**, so the platform is batch-first. The constraints are
-the data itself, which is duplicated and dirty on purpose and holds plaintext
+clickstream on Kafka. The ML team needs units sold per product, per country,
+per day to forecast demand, and the analysts, who today query the shop's
+database directly and work from a nightly CSV export, need one agreed figure
+for revenue instead of one per report. Every known consumer is served by data
+refreshed **daily**, so the platform is batch-first. The constraints are the
+data itself, which is duplicated and dirty on purpose and holds plaintext
 passwords and card numbers, and the fact that no analytical query may run
 against the database that takes customers' orders.
 
@@ -42,8 +43,7 @@ flowchart LR
 
   subgraph USE["Consumers"]
     ML["ML team<br/>daily demand"]
-    FIN["Finance<br/>revenue"]
-    OPS["Ops / Marketing<br/>deliveries, funnel"]
+    ANA["Analysts<br/>revenue, deliveries, funnel"]
   end
 
   PG --> EXT --> BRZ
@@ -51,8 +51,7 @@ flowchart LR
   CSV --> ONE --> BRZ
   BRZ -->|load| SLV --> GLD
   GLD --> ML
-  GLD --> FIN
-  GLD --> OPS
+  GLD --> ANA
 
   AF{{"Airflow · L07<br/>schedules every job"}} -.-> ING
   AF -.-> DWH
@@ -77,7 +76,7 @@ lesson that builds it.
 |---|---|---|---|
 | Bronze | Every source exactly as it arrived: tables from PostgreSQL, clickstream events, the legacy CSV extract, as partitioned Parquet in Cloud Storage | Nothing is cleaned, deduplicated or dropped, so any later layer can be rebuilt from it. Append-only. Secret columns (`pwd`, `card_no`, `cvv`) are never present | The loading jobs only. No person, no dashboard |
 | Silver | One staging model per source table, in BigQuery, built by dbt | Typed columns, one agreed version of each record: duplicate orders removed, phones as text, NA-like strings turned into nulls. Each known defect fixed in exactly one model | Gold models and engineers |
-| Gold | Star schemas: facts at declared grains (e.g. `fct_daily_demand`, `fct_order_items`) and their dimensions (`dim_product`, `dim_date`, …) | Every fact table states its grain and has a uniqueness test on it; relationships across the star are tested; personal data limited to what a consumer needs (country, not address) | ML team, finance, operations, marketing |
+| Gold | Star schemas: facts at declared grains (e.g. `fct_daily_demand`, `fct_order_items`) and their dimensions (`dim_product`, `dim_date`, …) | Every fact table states its grain and has a uniqueness test on it; relationships across the star are tested; personal data limited to what a consumer needs (country, not address) | ML team, analysts |
 
 ## Decisions
 
