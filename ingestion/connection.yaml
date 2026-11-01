@@ -1,0 +1,55 @@
+# Route 3 connector: the PostgreSQL -> bronze connection, declared as a file.
+#
+# This is our equivalent of an exported Airbyte connection (route 3: no Airbyte).
+# `sync_postgres.py` reads it and refuses to run if a stream would select a
+# blocked column. Columns are selected by name from the database catalogue,
+# minus `exclude` and `blocked_columns`; there is no SELECT * anywhere.
+#
+# Modes:
+#   incremental  rows whose cursor is greater than the last value seen
+#                (append-only; misses UPDATEs and DELETEs, see ADR-0003)
+#   full_refresh the whole table, one snapshot per run
+#
+# Partitioning follows ADR-0002.
+
+source:
+  # credentials come from the environment: PGHOST PGPORT PGDATABASE PGUSER PGPASSWORD
+  database: marketplace
+
+destination:
+  # bucket comes from the environment: BRONZE_BUCKET
+  prefix: bronze/postgres
+
+# Never read, in any stream, whatever a stream below says. Checked at start-up.
+blocked_columns:
+  customer: [pwd]
+  payment_details: [card_no, cvv]
+
+streams:
+  orders:
+    mode: incremental
+    cursor: order_id
+    partition: order_month       # from order_date
+  order_items:
+    mode: incremental
+    cursor: order_id             # lines are written with their order, never after
+    partition: order_month       # month of the parent order
+  review:
+    mode: incremental
+    cursor: review_id
+    partition: ingest_date
+  product_reviews:
+    mode: incremental
+    cursor: review_id
+    partition: ingest_date
+  product:
+    mode: full_refresh           # price and stock change in place: no usable cursor
+    partition: ingest_date
+  customer_shipping:
+    mode: incremental
+    cursor: address_id
+    partition: ingest_date
+  shipping_details:
+    mode: incremental
+    cursor: address_id
+    partition: ingest_date
