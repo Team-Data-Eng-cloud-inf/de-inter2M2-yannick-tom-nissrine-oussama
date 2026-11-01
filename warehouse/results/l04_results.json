@@ -1,0 +1,782 @@
+{
+  "run_at": "2026-11-01T22:57:22.219178+00:00",
+  "dataset": "data-engineering-i2.ytno_warehouse",
+  "max_bytes_billed": 1073741824,
+  "loads": [
+    {
+      "table": "orders",
+      "rows": 223558,
+      "bytes": 21685854,
+      "columns": [
+        "order_id:INTEGER",
+        "buyer_id:STRING",
+        "discount_id:INTEGER",
+        "payment_id:INTEGER",
+        "order_date:DATE",
+        "_extracted_at:STRING",
+        "order_month:STRING"
+      ]
+    },
+    {
+      "table": "order_items",
+      "rows": 410108,
+      "bytes": 31900617,
+      "columns": [
+        "order_id:INTEGER",
+        "p_id:STRING",
+        "qty:INTEGER",
+        "price_at_purchase:STRING",
+        "_extracted_at:STRING",
+        "order_month:STRING"
+      ]
+    },
+    {
+      "table": "review",
+      "rows": 111322,
+      "bytes": 32514662,
+      "columns": [
+        "review_id:INTEGER",
+        "buyer_id:STRING",
+        "r_desc:STRING",
+        "title:STRING",
+        "rating:INTEGER",
+        "seller_product_flag:STRING",
+        "_extracted_at:STRING",
+        "ingest_date:DATE"
+      ]
+    },
+    {
+      "table": "product_reviews",
+      "rows": 111322,
+      "bytes": 6901964,
+      "columns": [
+        "p_id:STRING",
+        "review_id:INTEGER",
+        "_extracted_at:STRING",
+        "ingest_date:DATE"
+      ]
+    },
+    {
+      "table": "product",
+      "rows": 85716,
+      "bytes": 34372798,
+      "columns": [
+        "p_id:STRING",
+        "p_name:STRING",
+        "p_desc:STRING",
+        "price:STRING",
+        "qty:INTEGER",
+        "category_id:INTEGER",
+        "_extracted_at:STRING",
+        "ingest_date:DATE"
+      ]
+    },
+    {
+      "table": "customer_shipping",
+      "rows": 200001,
+      "bytes": 16600117,
+      "columns": [
+        "address_id:INTEGER",
+        "c_id:STRING",
+        "is_default:STRING",
+        "_extracted_at:STRING",
+        "ingest_date:DATE"
+      ]
+    },
+    {
+      "table": "shipping_details",
+      "rows": 200001,
+      "bytes": 25684779,
+      "columns": [
+        "address_id:INTEGER",
+        "street_address:STRING",
+        "city:STRING",
+        "state:STRING",
+        "zip:STRING",
+        "country:STRING",
+        "phone:STRING",
+        "_extracted_at:STRING",
+        "ingest_date:DATE"
+      ]
+    }
+  ],
+  "tables": {
+    "orders": {
+      "rows": 223558,
+      "bytes": 21685854,
+      "partitioning": null,
+      "clustering": null
+    },
+    "orders_p": {
+      "rows": 223558,
+      "bytes": 21685854,
+      "partitioning": "MONTH",
+      "clustering": [
+        "buyer_id"
+      ]
+    },
+    "orders_pd": {
+      "rows": 223558,
+      "bytes": 21685854,
+      "partitioning": "DAY",
+      "clustering": null
+    },
+    "order_items": {
+      "rows": 410108,
+      "bytes": 31900617,
+      "partitioning": null,
+      "clustering": null
+    },
+    "order_items_p": {
+      "rows": 410108,
+      "bytes": 17546837,
+      "partitioning": "MONTH",
+      "clustering": [
+        "p_id"
+      ]
+    },
+    "review": {
+      "rows": 111322,
+      "bytes": 32514662,
+      "partitioning": null,
+      "clustering": null
+    },
+    "review_c": {
+      "rows": 111322,
+      "bytes": 32514662,
+      "partitioning": null,
+      "clustering": [
+        "buyer_id"
+      ]
+    }
+  },
+  "measures": [
+    {
+      "group": "external",
+      "label": "clickstream rows (external)",
+      "sql": "SELECT COUNT(*) AS n FROM `data-engineering-i2.ytno_warehouse`.ext_clickstream",
+      "bytes_processed": 0,
+      "bytes_billed": 0,
+      "cache_hit": false,
+      "slot_ms": 868,
+      "elapsed_ms": 233,
+      "cost_usd": 0.0,
+      "result_preview": [
+        {
+          "n": "3175"
+        }
+      ]
+    },
+    {
+      "group": "T1 orders Q2",
+      "label": "orders",
+      "sql": "SELECT COUNT(*) AS orders, COUNT(DISTINCT buyer_id) AS buyers FROM `data-engineering-i2.ytno_warehouse`.orders WHERE order_date BETWEEN '2026-04-01' AND '2026-06-30'",
+      "bytes_processed": 8496044,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 35,
+      "elapsed_ms": 139,
+      "cost_usd": 5.795330253022257e-05,
+      "result_preview": [
+        {
+          "orders": "17218",
+          "buyers": "8591"
+        }
+      ]
+    },
+    {
+      "group": "T1 orders Q2",
+      "label": "orders_p",
+      "sql": "SELECT COUNT(*) AS orders, COUNT(DISTINCT buyer_id) AS buyers FROM `data-engineering-i2.ytno_warehouse`.orders_p WHERE order_date BETWEEN '2026-04-01' AND '2026-06-30'",
+      "bytes_processed": 654362,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 41,
+      "elapsed_ms": 102,
+      "cost_usd": 4.4635407903115265e-06,
+      "result_preview": [
+        {
+          "orders": "17218",
+          "buyers": "8591"
+        }
+      ]
+    },
+    {
+      "group": "T1 orders Q2",
+      "label": "orders_pd",
+      "sql": "SELECT COUNT(*) AS orders, COUNT(DISTINCT buyer_id) AS buyers FROM `data-engineering-i2.ytno_warehouse`.orders_pd WHERE order_date BETWEEN '2026-04-01' AND '2026-06-30'",
+      "bytes_processed": 654362,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 633,
+      "elapsed_ms": 412,
+      "cost_usd": 4.4635407903115265e-06,
+      "result_preview": [
+        {
+          "orders": "17218",
+          "buyers": "8591"
+        }
+      ]
+    },
+    {
+      "group": "T2 one buyer",
+      "label": "orders",
+      "sql": "SELECT COUNT(*) AS n FROM `data-engineering-i2.ytno_warehouse`.orders WHERE buyer_id = 'AEMP3A7IKW37CMWFXNKXWW6HGJHA_1'",
+      "bytes_processed": 6707580,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 47,
+      "elapsed_ms": 109,
+      "cost_usd": 4.5753813537885435e-05,
+      "result_preview": [
+        {
+          "n": "230"
+        }
+      ]
+    },
+    {
+      "group": "T2 one buyer",
+      "label": "orders_p",
+      "sql": "SELECT COUNT(*) AS n FROM `data-engineering-i2.ytno_warehouse`.orders_p WHERE buyer_id = 'AEMP3A7IKW37CMWFXNKXWW6HGJHA_1'",
+      "bytes_processed": 6707542,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 256,
+      "elapsed_ms": 254,
+      "cost_usd": 4.575355433189543e-05,
+      "result_preview": [
+        {
+          "n": "230"
+        }
+      ]
+    },
+    {
+      "group": "T3 one product",
+      "label": "order_items JOIN orders",
+      "sql": "SELECT SUM(oi.qty) AS units FROM `data-engineering-i2.ytno_warehouse`.order_items oi JOIN `data-engineering-i2.ytno_warehouse`.orders o USING (order_id) WHERE oi.p_id = 'B085BB7B1M' AND o.order_date BETWEEN '2026-08-01' AND '2026-08-31'",
+      "bytes_processed": 15059952,
+      "bytes_billed": 20971520,
+      "cache_hit": false,
+      "slot_ms": 41,
+      "elapsed_ms": 99,
+      "cost_usd": 0.0001027270991471596,
+      "result_preview": [
+        {
+          "units": "119"
+        }
+      ]
+    },
+    {
+      "group": "T3 one product",
+      "label": "order_items_p",
+      "sql": "SELECT SUM(qty) AS units FROM `data-engineering-i2.ytno_warehouse`.order_items_p WHERE p_id = 'B085BB7B1M' AND order_date BETWEEN '2026-08-01' AND '2026-08-31'",
+      "bytes_processed": 277004,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 17,
+      "elapsed_ms": 122,
+      "cost_usd": 1.8895025277743116e-06,
+      "result_preview": [
+        {
+          "units": "119"
+        }
+      ]
+    },
+    {
+      "group": "T4 ratings",
+      "label": "review",
+      "sql": "SELECT rating, COUNT(*) AS n FROM `data-engineering-i2.ytno_warehouse`.review GROUP BY rating",
+      "bytes_processed": 890576,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 16,
+      "elapsed_ms": 87,
+      "cost_usd": 6.074806151445955e-06,
+      "result_preview": [
+        {
+          "rating": "1",
+          "n": "16306"
+        },
+        {
+          "rating": "2",
+          "n": "6827"
+        },
+        {
+          "rating": "3",
+          "n": "8993"
+        }
+      ]
+    },
+    {
+      "group": "T4 ratings",
+      "label": "review_c",
+      "sql": "SELECT rating, COUNT(*) AS n FROM `data-engineering-i2.ytno_warehouse`.review_c GROUP BY rating",
+      "bytes_processed": 890576,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 6,
+      "elapsed_ms": 127,
+      "cost_usd": 6.074806151445955e-06,
+      "result_preview": [
+        {
+          "rating": "1",
+          "n": "16306"
+        },
+        {
+          "rating": "2",
+          "n": "6827"
+        },
+        {
+          "rating": "3",
+          "n": "8993"
+        }
+      ]
+    },
+    {
+      "group": "T5 MV",
+      "label": "order_items_p",
+      "sql": "SELECT p_id, SUM(qty) AS units FROM `data-engineering-i2.ytno_warehouse`.order_items_p WHERE order_date BETWEEN '2026-08-01' AND '2026-08-31' GROUP BY p_id",
+      "bytes_processed": 242172,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 13,
+      "elapsed_ms": 158,
+      "cost_usd": 1.6519061318831518e-06,
+      "result_preview": [
+        {
+          "p_id": "B08T9T27NK",
+          "units": "2"
+        },
+        {
+          "p_id": "B07SVL8ZGM",
+          "units": "2"
+        },
+        {
+          "p_id": "B01C8DVHEY",
+          "units": "1"
+        }
+      ]
+    },
+    {
+      "group": "T5 MV",
+      "label": "mv_daily_demand",
+      "sql": "SELECT p_id, SUM(units) AS units FROM `data-engineering-i2.ytno_warehouse`.mv_daily_demand WHERE order_date BETWEEN '2026-08-01' AND '2026-08-31' GROUP BY p_id",
+      "bytes_processed": 242172,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 26,
+      "elapsed_ms": 131,
+      "cost_usd": 1.6519061318831518e-06,
+      "result_preview": [
+        {
+          "p_id": "B08T9T27NK",
+          "units": "2"
+        },
+        {
+          "p_id": "B07SVL8ZGM",
+          "units": "2"
+        },
+        {
+          "p_id": "B01C8DVHEY",
+          "units": "1"
+        }
+      ]
+    },
+    {
+      "group": "Q1 monthly revenue 2026",
+      "label": "untuned",
+      "sql": "SELECT DATE_TRUNC(o.order_date, MONTH) AS month, SUM(oi.qty) AS units, SUM(oi.qty * CAST(oi.price_at_purchase AS NUMERIC)) AS revenue FROM `data-engineering-i2.ytno_warehouse`.order_items oi JOIN `data-engineering-i2.ytno_warehouse`.orders o USING (order_id) WHERE o.order_date BETWEEN '2026-01-01' AND '2026-09-14' GROUP BY month ORDER BY month",
+      "bytes_processed": 12921605,
+      "bytes_billed": 20971520,
+      "cache_hit": false,
+      "slot_ms": 61,
+      "elapsed_ms": 129,
+      "cost_usd": 8.814098464426934e-05,
+      "result_preview": [
+        {
+          "month": "2026-01-01",
+          "units": "28012",
+          "revenue": "807241.36"
+        },
+        {
+          "month": "2026-02-01",
+          "units": "26818",
+          "revenue": "756478.47"
+        },
+        {
+          "month": "2026-03-01",
+          "units": "31660",
+          "revenue": "902384.94"
+        }
+      ]
+    },
+    {
+      "group": "Q1 monthly revenue 2026",
+      "label": "tuned",
+      "sql": "SELECT DATE_TRUNC(order_date, MONTH) AS month, SUM(units) AS units, SUM(revenue) AS revenue FROM `data-engineering-i2.ytno_warehouse`.mv_daily_demand WHERE order_date BETWEEN '2026-01-01' AND '2026-09-14' GROUP BY month ORDER BY month",
+      "bytes_processed": 2357024,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 77,
+      "elapsed_ms": 129,
+      "cost_usd": 1.6077756299637258e-05,
+      "result_preview": [
+        {
+          "month": "2026-01-01",
+          "units": "28012",
+          "revenue": "807241.36"
+        },
+        {
+          "month": "2026-02-01",
+          "units": "26818",
+          "revenue": "756478.47"
+        },
+        {
+          "month": "2026-03-01",
+          "units": "31660",
+          "revenue": "902384.94"
+        }
+      ]
+    },
+    {
+      "group": "Q2 top 20 products, last 90 days",
+      "label": "untuned",
+      "sql": "SELECT oi.p_id, SUM(oi.qty) AS units FROM `data-engineering-i2.ytno_warehouse`.order_items oi JOIN `data-engineering-i2.ytno_warehouse`.orders o USING (order_id) WHERE o.order_date BETWEEN '2026-06-17' AND '2026-09-14' GROUP BY oi.p_id ORDER BY units DESC, oi.p_id LIMIT 20",
+      "bytes_processed": 15059952,
+      "bytes_billed": 20971520,
+      "cache_hit": false,
+      "slot_ms": 66,
+      "elapsed_ms": 136,
+      "cost_usd": 0.0001027270991471596,
+      "result_preview": [
+        {
+          "p_id": "B0BM4GX6TT",
+          "units": "352"
+        },
+        {
+          "p_id": "B085BB7B1M",
+          "units": "320"
+        },
+        {
+          "p_id": "B000X20Y4C",
+          "units": "316"
+        }
+      ]
+    },
+    {
+      "group": "Q2 top 20 products, last 90 days",
+      "label": "tuned",
+      "sql": "SELECT p_id, SUM(units) AS units FROM `data-engineering-i2.ytno_warehouse`.mv_daily_demand WHERE order_date BETWEEN '2026-06-17' AND '2026-09-14' GROUP BY p_id ORDER BY units DESC, p_id LIMIT 20",
+      "bytes_processed": 918176,
+      "bytes_billed": 10485760,
+      "cache_hit": false,
+      "slot_ms": 41,
+      "elapsed_ms": 161,
+      "cost_usd": 6.263071554712951e-06,
+      "result_preview": [
+        {
+          "p_id": "B0BM4GX6TT",
+          "units": "352"
+        },
+        {
+          "p_id": "B085BB7B1M",
+          "units": "320"
+        },
+        {
+          "p_id": "B000X20Y4C",
+          "units": "316"
+        }
+      ]
+    },
+    {
+      "group": "Q3 rating of August's top sellers",
+      "label": "untuned",
+      "sql": "WITH top AS (SELECT oi.p_id, SUM(oi.qty) AS units FROM `data-engineering-i2.ytno_warehouse`.order_items oi JOIN `data-engineering-i2.ytno_warehouse`.orders o USING (order_id) WHERE o.order_date BETWEEN '2026-08-01' AND '2026-08-31' GROUP BY oi.p_id ORDER BY units DESC LIMIT 20) SELECT top.p_id, top.units, AVG(r.rating) AS avg_rating, COUNT(*) AS reviews FROM top JOIN `data-engineering-i2.ytno_warehouse`.product_reviews pr USING (p_id) JOIN `data-engineering-i2.ytno_warehouse`.review r USING (review_id) GROUP BY top.p_id, top.units ORDER BY top.units DESC",
+      "bytes_processed": 19067544,
+      "bytes_billed": 41943040,
+      "cache_hit": false,
+      "slot_ms": 51,
+      "elapsed_ms": 136,
+      "cost_usd": 0.0001300637268286664,
+      "result_preview": [
+        {
+          "p_id": "B085BB7B1M",
+          "units": "119",
+          "avg_rating": "4.662857142857144",
+          "reviews": "350"
+        },
+        {
+          "p_id": "B097BSKSQW",
+          "units": "110",
+          "avg_rating": "3.91549295774648",
+          "reviews": "71"
+        },
+        {
+          "p_id": "B0BM4GX6TT",
+          "units": "108",
+          "avg_rating": "4.404255319148941",
+          "reviews": "376"
+        }
+      ]
+    },
+    {
+      "group": "Q3 rating of August's top sellers",
+      "label": "tuned",
+      "sql": "WITH top AS (SELECT p_id, SUM(units) AS units FROM `data-engineering-i2.ytno_warehouse`.mv_daily_demand WHERE order_date BETWEEN '2026-08-01' AND '2026-08-31' GROUP BY p_id ORDER BY units DESC LIMIT 20) SELECT top.p_id, top.units, AVG(r.rating) AS avg_rating, COUNT(*) AS reviews FROM top JOIN `data-engineering-i2.ytno_warehouse`.product_reviews pr USING (p_id) JOIN `data-engineering-i2.ytno_warehouse`.review_c r USING (review_id) GROUP BY top.p_id, top.units ORDER BY top.units DESC",
+      "bytes_processed": 4249764,
+      "bytes_billed": 31457280,
+      "cache_hit": false,
+      "slot_ms": 65,
+      "elapsed_ms": 151,
+      "cost_usd": 2.898853381338995e-05,
+      "result_preview": [
+        {
+          "p_id": "B085BB7B1M",
+          "units": "119",
+          "avg_rating": "4.662857142857144",
+          "reviews": "350"
+        },
+        {
+          "p_id": "B097BSKSQW",
+          "units": "110",
+          "avg_rating": "3.91549295774648",
+          "reviews": "71"
+        },
+        {
+          "p_id": "B0BM4GX6TT",
+          "units": "108",
+          "avg_rating": "4.404255319148941",
+          "reviews": "376"
+        }
+      ]
+    }
+  ],
+  "partitions": {
+    "orders_p": {
+      "partitions": 37,
+      "avg_bytes": 586104,
+      "min_bytes": 349903,
+      "max_bytes": 975375
+    },
+    "orders_pd": {
+      "partitions": 1100,
+      "avg_bytes": 19714,
+      "min_bytes": 9605,
+      "max_bytes": 38994
+    },
+    "order_items_p": {
+      "partitions": 37,
+      "avg_bytes": 474239,
+      "min_bytes": 289052,
+      "max_bytes": 791619
+    }
+  },
+  "ratios": {
+    "order_lines": 410108,
+    "product_days": 358480,
+    "product_weeks": 225772,
+    "product_months": 165989,
+    "products": 41323,
+    "days": 1100,
+    "lines_per_row_product_days": 1.144,
+    "lines_per_row_product_weeks": 1.816,
+    "lines_per_row_product_months": 2.471
+  },
+  "mv": {
+    "definition": "CREATE MATERIALIZED VIEW `data-engineering-i2.ytno_warehouse`.mv_daily_demand PARTITION BY DATE_TRUNC(order_date, MONTH) CLUSTER BY p_id OPTIONS (enable_refresh = true, refresh_interval_minutes = 60, labels = [('team','ytno'),('layer','warehouse')]) AS SELECT order_date, p_id, SUM(qty) AS units, COUNT(*) AS order_lines, SUM(qty * CAST(price_at_purchase AS NUMERIC)) AS revenue FROM `data-engineering-i2.ytno_warehouse`.order_items_p GROUP BY order_date, p_id",
+    "rows": 358480,
+    "bytes": 0
+  },
+  "queries": [
+    {
+      "question": "Q1 monthly revenue 2026",
+      "untuned": {
+        "group": "Q1 monthly revenue 2026",
+        "label": "untuned",
+        "sql": "SELECT DATE_TRUNC(o.order_date, MONTH) AS month, SUM(oi.qty) AS units, SUM(oi.qty * CAST(oi.price_at_purchase AS NUMERIC)) AS revenue FROM `data-engineering-i2.ytno_warehouse`.order_items oi JOIN `data-engineering-i2.ytno_warehouse`.orders o USING (order_id) WHERE o.order_date BETWEEN '2026-01-01' AND '2026-09-14' GROUP BY month ORDER BY month",
+        "bytes_processed": 12921605,
+        "bytes_billed": 20971520,
+        "cache_hit": false,
+        "slot_ms": 61,
+        "elapsed_ms": 129,
+        "cost_usd": 8.814098464426934e-05,
+        "result_preview": [
+          {
+            "month": "2026-01-01",
+            "units": "28012",
+            "revenue": "807241.36"
+          },
+          {
+            "month": "2026-02-01",
+            "units": "26818",
+            "revenue": "756478.47"
+          },
+          {
+            "month": "2026-03-01",
+            "units": "31660",
+            "revenue": "902384.94"
+          }
+        ]
+      },
+      "tuned": {
+        "group": "Q1 monthly revenue 2026",
+        "label": "tuned",
+        "sql": "SELECT DATE_TRUNC(order_date, MONTH) AS month, SUM(units) AS units, SUM(revenue) AS revenue FROM `data-engineering-i2.ytno_warehouse`.mv_daily_demand WHERE order_date BETWEEN '2026-01-01' AND '2026-09-14' GROUP BY month ORDER BY month",
+        "bytes_processed": 2357024,
+        "bytes_billed": 10485760,
+        "cache_hit": false,
+        "slot_ms": 77,
+        "elapsed_ms": 129,
+        "cost_usd": 1.6077756299637258e-05,
+        "result_preview": [
+          {
+            "month": "2026-01-01",
+            "units": "28012",
+            "revenue": "807241.36"
+          },
+          {
+            "month": "2026-02-01",
+            "units": "26818",
+            "revenue": "756478.47"
+          },
+          {
+            "month": "2026-03-01",
+            "units": "31660",
+            "revenue": "902384.94"
+          }
+        ]
+      },
+      "ratio": 5.5
+    },
+    {
+      "question": "Q2 top 20 products, last 90 days",
+      "untuned": {
+        "group": "Q2 top 20 products, last 90 days",
+        "label": "untuned",
+        "sql": "SELECT oi.p_id, SUM(oi.qty) AS units FROM `data-engineering-i2.ytno_warehouse`.order_items oi JOIN `data-engineering-i2.ytno_warehouse`.orders o USING (order_id) WHERE o.order_date BETWEEN '2026-06-17' AND '2026-09-14' GROUP BY oi.p_id ORDER BY units DESC, oi.p_id LIMIT 20",
+        "bytes_processed": 15059952,
+        "bytes_billed": 20971520,
+        "cache_hit": false,
+        "slot_ms": 66,
+        "elapsed_ms": 136,
+        "cost_usd": 0.0001027270991471596,
+        "result_preview": [
+          {
+            "p_id": "B0BM4GX6TT",
+            "units": "352"
+          },
+          {
+            "p_id": "B085BB7B1M",
+            "units": "320"
+          },
+          {
+            "p_id": "B000X20Y4C",
+            "units": "316"
+          }
+        ]
+      },
+      "tuned": {
+        "group": "Q2 top 20 products, last 90 days",
+        "label": "tuned",
+        "sql": "SELECT p_id, SUM(units) AS units FROM `data-engineering-i2.ytno_warehouse`.mv_daily_demand WHERE order_date BETWEEN '2026-06-17' AND '2026-09-14' GROUP BY p_id ORDER BY units DESC, p_id LIMIT 20",
+        "bytes_processed": 918176,
+        "bytes_billed": 10485760,
+        "cache_hit": false,
+        "slot_ms": 41,
+        "elapsed_ms": 161,
+        "cost_usd": 6.263071554712951e-06,
+        "result_preview": [
+          {
+            "p_id": "B0BM4GX6TT",
+            "units": "352"
+          },
+          {
+            "p_id": "B085BB7B1M",
+            "units": "320"
+          },
+          {
+            "p_id": "B000X20Y4C",
+            "units": "316"
+          }
+        ]
+      },
+      "ratio": 16.4
+    },
+    {
+      "question": "Q3 rating of August's top sellers",
+      "untuned": {
+        "group": "Q3 rating of August's top sellers",
+        "label": "untuned",
+        "sql": "WITH top AS (SELECT oi.p_id, SUM(oi.qty) AS units FROM `data-engineering-i2.ytno_warehouse`.order_items oi JOIN `data-engineering-i2.ytno_warehouse`.orders o USING (order_id) WHERE o.order_date BETWEEN '2026-08-01' AND '2026-08-31' GROUP BY oi.p_id ORDER BY units DESC LIMIT 20) SELECT top.p_id, top.units, AVG(r.rating) AS avg_rating, COUNT(*) AS reviews FROM top JOIN `data-engineering-i2.ytno_warehouse`.product_reviews pr USING (p_id) JOIN `data-engineering-i2.ytno_warehouse`.review r USING (review_id) GROUP BY top.p_id, top.units ORDER BY top.units DESC",
+        "bytes_processed": 19067544,
+        "bytes_billed": 41943040,
+        "cache_hit": false,
+        "slot_ms": 51,
+        "elapsed_ms": 136,
+        "cost_usd": 0.0001300637268286664,
+        "result_preview": [
+          {
+            "p_id": "B085BB7B1M",
+            "units": "119",
+            "avg_rating": "4.662857142857144",
+            "reviews": "350"
+          },
+          {
+            "p_id": "B097BSKSQW",
+            "units": "110",
+            "avg_rating": "3.91549295774648",
+            "reviews": "71"
+          },
+          {
+            "p_id": "B0BM4GX6TT",
+            "units": "108",
+            "avg_rating": "4.404255319148941",
+            "reviews": "376"
+          }
+        ]
+      },
+      "tuned": {
+        "group": "Q3 rating of August's top sellers",
+        "label": "tuned",
+        "sql": "WITH top AS (SELECT p_id, SUM(units) AS units FROM `data-engineering-i2.ytno_warehouse`.mv_daily_demand WHERE order_date BETWEEN '2026-08-01' AND '2026-08-31' GROUP BY p_id ORDER BY units DESC LIMIT 20) SELECT top.p_id, top.units, AVG(r.rating) AS avg_rating, COUNT(*) AS reviews FROM top JOIN `data-engineering-i2.ytno_warehouse`.product_reviews pr USING (p_id) JOIN `data-engineering-i2.ytno_warehouse`.review_c r USING (review_id) GROUP BY top.p_id, top.units ORDER BY top.units DESC",
+        "bytes_processed": 4249764,
+        "bytes_billed": 31457280,
+        "cache_hit": false,
+        "slot_ms": 65,
+        "elapsed_ms": 151,
+        "cost_usd": 2.898853381338995e-05,
+        "result_preview": [
+          {
+            "p_id": "B085BB7B1M",
+            "units": "119",
+            "avg_rating": "4.662857142857144",
+            "reviews": "350"
+          },
+          {
+            "p_id": "B097BSKSQW",
+            "units": "110",
+            "avg_rating": "3.91549295774648",
+            "reviews": "71"
+          },
+          {
+            "p_id": "B0BM4GX6TT",
+            "units": "108",
+            "avg_rating": "4.404255319148941",
+            "reviews": "376"
+          }
+        ]
+      },
+      "ratio": 4.5
+    }
+  ],
+  "cap": {
+    "tripped": true,
+    "cap_bytes": 10485760,
+    "query": "SELECT * FROM `data-engineering-i2.ytno_warehouse`.review",
+    "error": "500 Query exceeded limit for bytes billed: 10485760. 33554432 or higher required.; reason: bytesBilledLimitExceeded, message: Query exceeded limit for bytes billed: 10485760. 33554432 or higher required.\n\nLocation: europe-west1\nJob ID: dc0a3545-ba06-444c-ba91-07de5b246d89\n"
+  },
+  "params": {
+    "buyer": "AEMP3A7IKW37CMWFXNKXWW6HGJHA_1",
+    "product": "B085BB7B1M"
+  }
+}
