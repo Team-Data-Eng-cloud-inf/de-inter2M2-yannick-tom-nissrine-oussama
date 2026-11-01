@@ -36,3 +36,6 @@ orchestration/logs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Ingestion cursors: local state, one file per stream (lesson 3)
+ingestion/state/
