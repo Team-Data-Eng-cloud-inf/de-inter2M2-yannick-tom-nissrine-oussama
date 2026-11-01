@@ -16,10 +16,10 @@ the end of the course it holds the platform your group defends orally:
 
 | Name | GitHub | Role |
 |---|---|---|
-| | | |
-| | | |
-| | | |
-| | | |
+| Yannick Martini | YannickMartini-hub | |
+| Tom Bouillaguet | tbouillaguet-max | |
+| Prénom Nom | @pseudo | |
+| Prénom Nom | @pseudo | |
 
 ## How this repo grows
 
