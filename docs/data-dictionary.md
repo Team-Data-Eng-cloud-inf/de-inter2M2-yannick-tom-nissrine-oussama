@@ -3,9 +3,11 @@
 Every table landed in bronze, and for each column its type, its meaning, and
 whether it carries personal data.
 
-- **Version:** v1, lesson 2. Source: the legacy CSV export
+- **Version:** v2, lesson 3. v1 (lesson 2) covered the legacy CSV export
   (`legacy_csv.tar.gz`, company dataset v1.0.0), landed on 2026-11-01 by
-  [`ingestion/legacy_to_bronze.py`](../ingestion/legacy_to_bronze.py).
+  [`ingestion/legacy_to_bronze.py`](../ingestion/legacy_to_bronze.py). v2 adds
+  the live paths: PostgreSQL through the connector, and the clickstream
+  (sections at the end).
 - **Where:** `gs://data-engineering-i2-ytno-bronze/bronze/legacy_csv/<table>/`.
   Layout and partition keys: [ADR-0002](adr/0002-bronze-layout.md).
 - **Source type** is the type in the company's PostgreSQL schema
@@ -236,7 +238,63 @@ pseudonymous, `total_qty`, `total_price`), `cart_items` (`cart_id`, `p_id`,
 (`discount_id`, `discount_name`, `d_desc`, `discount_amt`), `returns`
 (`return_id`, `buyer_id` pseudonymous, `p_id`, `order_id`).
 
-## Not yet in bronze
+## Bronze has three shapes: which table came from which path
 
-The clickstream (Kafka topic `clickstream`) arrives in lesson 3; its fields are
-added here then.
+Whoever models silver must know where a bronze table came from, because the
+paths do not write the same columns or types.
+
+| Path (prefix in the bucket) | Written by | Tables | Types | Extra columns |
+|---|---|---|---|---|
+| `bronze/legacy_csv/` | `legacy_to_bronze.py`, once (L02) | all 27 | **every column `STRING`**, exactly as in the CSV | `Unnamed: 0` (pandas index) in 25 tables |
+| `bronze/postgres/` | `sync_postgres.py` / `extract_orders.py` (L03, route 3) | `orders`, `order_items`, `review`, `product_reviews`, `product`, `customer_shipping`, `shipping_details` | **the database's types** (integers, dates, text); `NUMERIC` stored as exact text | `_extracted_at` |
+| `bronze/clickstream/` | `consume_clickstream.py` (L03) | the event stream | see below | `_kafka_partition`, `_kafka_offset`, `_received_at` |
+
+- **No Airbyte columns** (`_airbyte_raw_id`, `_airbyte_extracted_at`,
+  `_airbyte_meta`, `_airbyte_generation_id`): we are on route 3. Our
+  equivalent of `_airbyte_extracted_at` is `_extracted_at`.
+- **The same table exists in two paths.** `orders` is in `legacy_csv/` (the
+  export, text, with `Unnamed: 0`) and in `postgres/` (the live database,
+  typed). Silver reads `postgres/` for the seven tables it carries, and
+  `legacy_csv/` only for the others.
+- The secret columns are absent from every path.
+
+### `_extracted_at` (PostgreSQL path)
+
+| Column | Type | Meaning | Personal data |
+|---|---|---|---|
+| `_extracted_at` | STRING (ISO 8601, UTC) | When the run that read this row started. Same value for every row of a run. Use the latest per key for `product` snapshots | no |
+
+## Clickstream — Kafka topic `clickstream`, partitioned by `event_date`
+
+Schema: [`ingestion/clickstream.schema.json`](../ingestion/clickstream.schema.json)
+(version 1). Three event types: `product_viewed`, `added_to_cart`,
+`order_placed`. Fields that do not apply to a type are null.
+
+| Column | Type | Present for | Meaning | Personal data |
+|---|---|---|---|---|
+| `schema_version` | INT64 | all | Version of the event format; only `1` is accepted | no |
+| `event_id` | STRING (UUID) | all | Event identifier. **Not unique**: the producer re-issues the same ids after each restart (396 collisions measured on 2026-11-01). Deduplicate on (`event_id`, `emitted_at`) | no |
+| `event_type` | STRING | all | `product_viewed`, `added_to_cart` or `order_placed` | no |
+| `event_time` | STRING (ISO 8601, UTC) | all | When it happened, on the shop's **simulated** clock (runs 15× real time). Source of the `event_date` partition | no |
+| `emitted_at` | STRING (ISO 8601, UTC) | all | When the producer sent it, **real** time | no |
+| `session_id` | STRING (UUID) | all | One shopping session | **Pseudonymous**: links all of a visitor's events together |
+| `buyer_id` | STRING | all | `customer.c_id` of the shopper | **Pseudonymous**: joined with `customer`, it identifies a person |
+| `p_id` | STRING | viewed, added | Product | no |
+| `price` | FLOAT64 | viewed, added | Catalogue price shown, € | no |
+| `qty` | INT64 | added | Units added to the cart | no |
+| `order_id` | INT64 | placed | Order created; joins `orders.order_id` | no |
+| `payment_method` | STRING | placed | `Credit Card` or `PayPal` | no |
+| `amount` | FLOAT64 | placed | Order total, € | no |
+| `currency` | STRING | placed | Always `EUR` | no |
+| `items` | LIST of {`p_id`, `qty`, `price`} | placed | The order's lines | no |
+| `_kafka_partition`, `_kafka_offset` | INT32, INT64 | all | Where the message was in Kafka. Unique per message: two rows with the same pair are the consumer re-delivering after a crash | no |
+| `_received_at` | STRING (ISO 8601, UTC) | all | When our consumer read it | no |
+
+## Dead letter queue — `bronze/_dlq/clickstream/`, partitioned by `received_date`
+
+| Column | Type | Meaning | Personal data |
+|---|---|---|---|
+| `raw` | STRING | The message exactly as received (decoded as UTF-8) | **Free text**: a rejected event can still hold a `buyer_id` |
+| `reason` | STRING | Why it was rejected: not JSON, unknown `schema_version`, or the schema errors | no |
+| `received_at` | STRING (ISO 8601, UTC) | When the consumer read it | no |
+| `kafka_topic`, `kafka_partition`, `kafka_offset`, `kafka_key` | STRING, INT32, INT64, STRING | Where it came from; the key is the producer's `buyer_id` | `kafka_key`: **Pseudonymous** |

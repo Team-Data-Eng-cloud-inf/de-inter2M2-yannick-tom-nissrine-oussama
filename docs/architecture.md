@@ -26,14 +26,16 @@ flowchart LR
     CSV["Legacy CSV export<br/>one-off"]
   end
 
-  subgraph ING["Ingestion · L03"]
-    EXT["Batch / CDC extract<br/>pwd, card_no, cvv excluded"]
-    CON["Stream consumer<br/>schema check + DLQ"]
-    ONE["One-off load"]
+  subgraph ING["Ingestion · L03 · route 3, Python"]
+    EXT["Connector: sync_postgres.py + connection.yaml<br/>7 tables, incremental on identity keys<br/>product full refresh · pwd, card_no, cvv blocked"]
+    HAND["Extractor: extract_orders.py<br/>order_id cursor, retries, creds from env"]
+    CON["Consumer: consume_clickstream.py<br/>JSON Schema check · at least once"]
+    ONE["One-off load: legacy_to_bronze.py"]
   end
 
   subgraph LAKE["gs://data-engineering-i2-ytno-bronze · europe-west1"]
-    BRZ[("Bronze · bronze/legacy_csv/TABLE/<br/>Parquet Snappy, text as exported<br/>orders, order_items: order_month=<br/>payment: created_month=<br/>others: ingest_date=")]
+    BRZ[("Bronze · Parquet Snappy<br/>legacy_csv/ · postgres/ · clickstream/<br/>orders, order_items: order_month=<br/>clickstream: event_date=<br/>others: ingest_date=")]
+    DLQ[("bronze/_dlq/clickstream/<br/>rejected events + reason")]
     LC["Lifecycle on bronze/<br/>Nearline 30 d · Coldline 90 d · Archive 365 d"]
     ACL["Read + create: 4 group members<br/>Admin: project Owners / Editors<br/>Public access: blocked"]
   end
@@ -48,8 +50,10 @@ flowchart LR
     ANA["Analysts<br/>revenue, deliveries, funnel"]
   end
 
-  PG --> EXT --> BRZ
-  KF --> CON --> BRZ
+  PG -->|"daily, incremental"| EXT --> BRZ
+  PG -->|orders| HAND --> BRZ
+  KF -->|"continuous, batches ≤ 1,000 / 300 s"| CON --> BRZ
+  CON -->|invalid| DLQ
   CSV -->|"L02 · legacy_to_bronze.py<br/>135 objects, 0.1 GiB"| ONE --> BRZ
   BRZ -->|load| SLV --> GLD
   GLD --> ML
@@ -86,6 +90,7 @@ lesson that builds it.
 |---|---|---|
 | [0001](adr/0001-target-architecture.md) | Two-tier: Cloud Storage lake for bronze, BigQuery warehouse for silver and gold | accepted |
 | [0002](adr/0002-bronze-layout.md) | Bronze as Snappy Parquet; month partitions for orders and payments, export-date partitions for the rest | accepted |
+| [0003](adr/0003-ingestion-modes.md) | Incremental on identity keys for the database, full refresh for products, at-least-once consumer for the clickstream | accepted |
 
 ## Change log
 
@@ -93,3 +98,4 @@ lesson that builds it.
 |---|---|
 | L01 | First version: target architecture, layer guarantees |
 | L02 | Bronze bucket built: name, region, layout, lifecycle and who can read it ([iam](../infra/iam.md)). Legacy export landed by hand; ingestion and warehouse still planned |
+| L03 | Three paths into bronze instead of a person with a laptop: connector (7 tables), hand-written extractor, Kafka consumer with a DLQ. The connector repeats itself (`--every`) and the consumer runs continuously; a scheduler with retries and alerts is lesson 7 ([failure modes](ingestion-failure-modes.md)) |
