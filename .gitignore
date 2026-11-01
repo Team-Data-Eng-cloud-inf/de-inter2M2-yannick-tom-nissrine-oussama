@@ -39,3 +39,9 @@ Thumbs.db
 
 # Ingestion cursors: local state, one file per stream (lesson 3)
 ingestion/state/
+
+# dbt (transform/, lesson 5)
+transform/target/
+transform/dbt_packages/
+transform/logs/
+transform/.user.yml

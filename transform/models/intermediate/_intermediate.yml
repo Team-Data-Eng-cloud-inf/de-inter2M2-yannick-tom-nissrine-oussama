@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: int_orders_deduplicated
+    description: "GRAIN: (order_id). is_twin flags the source's duplicated orders."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: is_twin
+        data_tests: [not_null]
+
+  - name: int_buyer_country
+    description: "GRAIN: (c_id). The country of each customer's default address."
+    columns:
+      - name: c_id
+        description: Unique only because every customer has exactly one default address.
+        data_tests: [unique, not_null]
+
+  - name: int_product_ratings
+    description: "GRAIN: (p_id). Reviews aggregated per product, so joins stay one-to-one."
+    columns:
+      - name: p_id
+        data_tests: [unique, not_null]
+      - name: avg_rating
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
