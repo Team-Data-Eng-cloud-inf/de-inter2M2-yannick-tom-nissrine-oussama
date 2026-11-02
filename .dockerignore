@@ -1,0 +1,27 @@
+# Written before the first build (lesson 6): nothing below ever enters an image,
+# whoever builds it and however carelessly.
+
+# Secrets
+.env
+.env.*
+!.env.example
+*-key.json
+*credentials*.json
+service-account*.json
+
+# Local state and environments
+.git
+.venv
+venv
+**/__pycache__
+ingestion/state
+*.parquet
+
+# dbt build output
+transform/target
+transform/dbt_packages
+transform/logs
+transform/.user.yml
+
+# Not needed to run a job
+docs
