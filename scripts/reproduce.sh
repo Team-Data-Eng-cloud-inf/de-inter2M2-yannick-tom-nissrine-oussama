@@ -34,7 +34,8 @@ echo "# $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(uname -s)"
 mkdir -p ../repro
 
 echo; echo "## 1. Digest recorded at push"
-run gcloud artifacts docker images describe "$IMAGE" --format='value(image_summary.digest)'
+# gcloud breaks under MSYS_NO_PATHCONV on Windows: run it without.
+run env -u MSYS_NO_PATHCONV gcloud artifacts docker images describe "$IMAGE" --format='value(image_summary.digest)'
 
 echo; echo "## 2. First run"
 job run1
