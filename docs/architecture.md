@@ -41,6 +41,7 @@ flowchart LR
   end
 
   subgraph DWH["BigQuery · europe-west1"]
+    WH[("ytno_warehouse · L04<br/>7 native tables from bronze/postgres<br/>orders_p, order_items_p: month partitions<br/>mv_daily_demand · ext_clickstream<br/>cap 1 GiB per query")]
     SLV[("Silver<br/>dbt staging<br/>deduplicated, typed")]
     GLD[("Gold<br/>dbt marts<br/>star schemas")]
   end
@@ -55,7 +56,7 @@ flowchart LR
   KF -->|"continuous, batches ≤ 1,000 / 300 s"| CON --> BRZ
   CON -->|invalid| DLQ
   CSV -->|"L02 · legacy_to_bronze.py<br/>135 objects, 0.1 GiB"| ONE --> BRZ
-  BRZ -->|load| SLV --> GLD
+  BRZ -->|"load (L04)"| WH --> SLV --> GLD
   GLD --> ML
   GLD --> ANA
 
@@ -91,6 +92,7 @@ lesson that builds it.
 | [0001](adr/0001-target-architecture.md) | Two-tier: Cloud Storage lake for bronze, BigQuery warehouse for silver and gold | accepted |
 | [0002](adr/0002-bronze-layout.md) | Bronze as Snappy Parquet; month partitions for orders and payments, export-date partitions for the rest | accepted |
 | [0003](adr/0003-ingestion-modes.md) | Incremental on identity keys for the database, full refresh for products, at-least-once consumer for the clickstream | accepted |
+| [0004](adr/0004-warehouse-pricing.md) | BigQuery on demand, `maximum_bytes_billed` 1 GiB per query | accepted |
 
 ## Change log
 
@@ -99,3 +101,4 @@ lesson that builds it.
 | L01 | First version: target architecture, layer guarantees |
 | L02 | Bronze bucket built: name, region, layout, lifecycle and who can read it ([iam](../infra/iam.md)). Legacy export landed by hand; ingestion and warehouse still planned |
 | L03 | Three paths into bronze instead of a person with a laptop: connector (7 tables), hand-written extractor, Kafka consumer with a DLQ. The connector repeats itself (`--every`) and the consumer runs continuously; a scheduler with retries and alerts is lesson 7 ([failure modes](ingestion-failure-modes.md)) |
+| L04 | Bronze working set loaded into BigQuery `ytno_warehouse`; month partitions and clustering where they pay, daily-demand materialised view, 1 GiB cap ([tuning](warehouse-tuning.md), [slow-query runbook](runbooks/slow-query.md)) |
