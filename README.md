@@ -18,7 +18,7 @@ the end of the course it holds the platform your group defends orally:
 |---|---|---|
 | Yannick Martini | YannickMartini-hub | |
 | Tom Bouillaguet | tbouillaguet-max | |
-| Prénom Nom | @pseudo | |
+| Oussama Oubenal | ooubenal-code | |
 | Prénom Nom | @pseudo | |
 
 ## How this repo grows
