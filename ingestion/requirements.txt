@@ -1,0 +1,8 @@
+# Ingestion jobs (lesson 3). Pinned; lesson 6 builds the image from this file.
+confluent-kafka==2.16.1
+google-cloud-storage==3.17.1
+jsonschema==4.26.0
+pandas==3.0.5
+psycopg[binary]==3.3.6
+pyarrow==25.0.1
+PyYAML==6.0.3

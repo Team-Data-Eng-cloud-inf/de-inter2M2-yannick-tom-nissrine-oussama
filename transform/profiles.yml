@@ -1,0 +1,15 @@
+# No secret here: dbt signs in as whoever runs it (gcloud application-default
+# credentials, mounted read-only into the container). Safe to commit.
+ytno:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: data-engineering-i2
+      dataset: ytno
+      location: europe-west1
+      threads: 4
+      maximum_bytes_billed: 1073741824   # 1 GiB per query, ADR-0004
+      job_execution_timeout_seconds: 300
+      job_retries: 1

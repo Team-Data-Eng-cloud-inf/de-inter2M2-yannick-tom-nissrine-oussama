@@ -1,0 +1,73 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      The bronze working set loaded into BigQuery (lesson 4,
+      docs/warehouse-tuning.md), from bronze/postgres/ in the bucket. Raw:
+      typed as the database gives it, every row as landed, at-least-once
+      duplicates included. `_extracted_at` is when the connector read the row.
+    database: data-engineering-i2
+    schema: ytno_warehouse
+    config:
+      loaded_at_field: "timestamp(_extracted_at)"
+    tables:
+      - name: orders
+        description: One row per order as landed. Every historical order exists twice (twin 0-4 days later).
+        config:
+          # The ML team retrains daily on yesterday's sales, and the analysts'
+          # revenue is daily: one missed daily load (24 h + 2 h slack) warns,
+          # two missed loads mean yesterday is missing from both, and fail.
+          freshness:
+            warn_after: {count: 26, period: hour}
+            error_after: {count: 48, period: hour}
+        columns:
+          - name: order_id
+            data_tests: [not_null]
+      - name: order_items
+        description: One row per product in an order, as landed.
+        config:
+          # Same consumers and same loads as orders: same thresholds.
+          freshness:
+            warn_after: {count: 26, period: hour}
+            error_after: {count: 48, period: hour}
+        columns:
+          - name: order_id
+            data_tests: [not_null]
+      - name: product
+        description: Catalogue snapshots, one per connector run (full refresh).
+        config:
+          # Full refresh: every run rewrites it, so its age is the age of the
+          # last run. Gold reads only names and categories from it, which change
+          # rarely; prices in gold come from the order lines. Three days late
+          # costs nobody a decision, so we error at 72 h, not 48.
+          freshness:
+            warn_after: {count: 26, period: hour}
+            error_after: {count: 72, period: hour}
+      - name: review
+        description: Reviews, incremental on review_id.
+        config:
+          # Incremental: _extracted_at only moves when a NEW review arrives, and
+          # the runs of 2026-11-01 brought 0 new reviews. A short threshold would
+          # report a healthy pipeline as stale. Ratings feed product averages
+          # that move slowly: warn after 2 weeks without a new review.
+          freshness:
+            warn_after: {count: 14, period: day}
+            error_after: {count: 30, period: day}
+      - name: product_reviews
+        description: Link product to review, incremental on review_id.
+        config:
+          freshness:
+            warn_after: {count: 14, period: day}
+            error_after: {count: 30, period: day}
+      - name: customer_shipping
+        description: Which address belongs to which customer, incremental on address_id.
+        config:
+          # New addresses are rare (0 in the 2026-11-01 runs) and their absence
+          # says nothing about the pipeline: no freshness check. The orders
+          # check above is what tells us the connector stopped.
+          freshness: null
+      - name: shipping_details
+        description: Addresses, incremental on address_id.
+        config:
+          freshness: null

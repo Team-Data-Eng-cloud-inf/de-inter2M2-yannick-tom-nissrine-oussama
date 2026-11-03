@@ -26,21 +26,24 @@ flowchart LR
     CSV["Legacy CSV export<br/>one-off"]
   end
 
-  subgraph ING["Ingestion · L03"]
-    EXT["Batch / CDC extract<br/>pwd, card_no, cvv excluded"]
-    CON["Stream consumer<br/>schema check + DLQ"]
-    ONE["One-off load"]
+  subgraph ING["Ingestion · L03 · image ytno-ingestion (L06)"]
+    EXT["Connector: sync_postgres.py + connection.yaml<br/>7 tables, incremental on identity keys<br/>product full refresh · pwd, card_no, cvv blocked"]
+    HAND["Extractor: extract_orders.py<br/>order_id cursor, retries, creds from env"]
+    CON["Consumer: consume_clickstream.py<br/>JSON Schema check · at least once"]
+    ONE["One-off load: legacy_to_bronze.py"]
   end
 
   subgraph LAKE["gs://data-engineering-i2-ytno-bronze · europe-west1"]
-    BRZ[("Bronze · bronze/legacy_csv/TABLE/<br/>Parquet Snappy, text as exported<br/>orders, order_items: order_month=<br/>payment: created_month=<br/>others: ingest_date=")]
+    BRZ[("Bronze · Parquet Snappy<br/>legacy_csv/ · postgres/ · clickstream/<br/>orders, order_items: order_month=<br/>clickstream: event_date=<br/>others: ingest_date=")]
+    DLQ[("bronze/_dlq/clickstream/<br/>rejected events + reason")]
     LC["Lifecycle on bronze/<br/>Nearline 30 d · Coldline 90 d · Archive 365 d"]
     ACL["Read + create: 4 group members<br/>Admin: project Owners / Editors<br/>Public access: blocked"]
   end
 
-  subgraph DWH["BigQuery · europe-west1"]
-    SLV[("Silver<br/>dbt staging<br/>deduplicated, typed")]
-    GLD[("Gold<br/>dbt marts<br/>star schemas")]
+  subgraph DWH["BigQuery · europe-west1 · dbt in image ytno-dbt (L06)"]
+    WH[("ytno_warehouse · L04<br/>7 native tables from bronze/postgres<br/>orders_p, order_items_p: month partitions<br/>mv_daily_demand · ext_clickstream<br/>cap 1 GiB per query")]
+    SLV[("Silver · ytno_silver · L05<br/>dbt views: 7 staging, 3 intermediate<br/>deduplicated, typed, twins flagged")]
+    GLD[("Gold · ytno_gold · L05<br/>dbt tables: fct_order_items, fct_daily_demand<br/>dim_product, dim_date, dim_country<br/>58 tests on every build")]
   end
 
   subgraph USE["Consumers"]
@@ -48,10 +51,12 @@ flowchart LR
     ANA["Analysts<br/>revenue, deliveries, funnel"]
   end
 
-  PG --> EXT --> BRZ
-  KF --> CON --> BRZ
+  PG -->|"daily, incremental"| EXT --> BRZ
+  PG -->|orders| HAND --> BRZ
+  KF -->|"continuous, batches ≤ 1,000 / 300 s"| CON --> BRZ
+  CON -->|invalid| DLQ
   CSV -->|"L02 · legacy_to_bronze.py<br/>135 objects, 0.1 GiB"| ONE --> BRZ
-  BRZ -->|load| SLV --> GLD
+  BRZ -->|"load (L04)"| WH --> SLV --> GLD
   GLD --> ML
   GLD --> ANA
 
@@ -86,6 +91,10 @@ lesson that builds it.
 |---|---|---|
 | [0001](adr/0001-target-architecture.md) | Two-tier: Cloud Storage lake for bronze, BigQuery warehouse for silver and gold | accepted |
 | [0002](adr/0002-bronze-layout.md) | Bronze as Snappy Parquet; month partitions for orders and payments, export-date partitions for the rest | accepted |
+| [0003](adr/0003-ingestion-modes.md) | Incremental on identity keys for the database, full refresh for products, at-least-once consumer for the clickstream | accepted |
+| [0004](adr/0004-warehouse-pricing.md) | BigQuery on demand, `maximum_bytes_billed` 1 GiB per query | accepted |
+| [0005](adr/0005-materialisations.md) | Silver as views, gold as tables | accepted |
+| [0006](adr/0006-image-tags.md) | Images tagged `<date>-<sha>` in the course's Artifact Registry, 3 newest kept | accepted |
 
 ## Change log
 
@@ -93,3 +102,7 @@ lesson that builds it.
 |---|---|
 | L01 | First version: target architecture, layer guarantees |
 | L02 | Bronze bucket built: name, region, layout, lifecycle and who can read it ([iam](../infra/iam.md)). Legacy export landed by hand; ingestion and warehouse still planned |
+| L03 | Three paths into bronze instead of a person with a laptop: connector (7 tables), hand-written extractor, Kafka consumer with a DLQ. The connector repeats itself (`--every`) and the consumer runs continuously; a scheduler with retries and alerts is lesson 7 ([failure modes](ingestion-failure-modes.md)) |
+| L04 | Bronze working set loaded into BigQuery `ytno_warehouse`; month partitions and clustering where they pay, daily-demand materialised view, 1 GiB cap ([tuning](warehouse-tuning.md), [slow-query runbook](runbooks/slow-query.md)) |
+| L05 | Silver and gold built by dbt in `transform/`: twins removed, address and review fan-outs handled, grains declared and tested ([acceptance criteria](acceptance-criteria.md), [lineage](lineage.md)) |
+| L06 | Ingestion and dbt packaged as images `ytno-ingestion` and `ytno-dbt` in Artifact Registry (`dataeng`), pinned, non-root, reproduced byte for byte ([reproduce](reproduce.md)) |

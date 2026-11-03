@@ -1,0 +1,4 @@
+# Tags a scheduled job runs, never pruned whatever their age: <image>:<tag>.
+# The DAG (lesson 7) runs these.
+ytno-ingestion:2026-11-02-d5b428a
+ytno-dbt:2026-11-02-d5b428a
