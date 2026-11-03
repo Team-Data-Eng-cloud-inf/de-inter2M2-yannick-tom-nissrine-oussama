@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "One row per order_id. GRAIN: (order_id). Still contains the source's twin orders."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: buyer_id
+        data_tests: [not_null]
+      - name: order_date
+        data_tests: [not_null]
+
+  - name: stg_order_items
+    description: "One row per product per order. GRAIN: (order_id, p_id)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [order_id, p_id]
+    columns:
+      - name: qty
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+      - name: unit_price
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: stg_product
+    description: "Latest catalogue snapshot. GRAIN: (p_id)."
+    columns:
+      - name: p_id
+        data_tests: [unique, not_null]
+      - name: p_name
+        description: Six products have no name in the source (known defect, kept visible).
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: stg_review
+    description: "One row per review. GRAIN: (review_id)."
+    columns:
+      - name: review_id
+        data_tests: [unique, not_null]
+      - name: rating
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+  - name: stg_product_reviews
+    description: "GRAIN: (p_id, review_id)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [p_id, review_id]
+    columns:
+      - name: review_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_review')
+                field: review_id
+
+  - name: stg_customer_shipping
+    description: "GRAIN: (address_id, c_id)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [address_id, c_id]
+
+  - name: stg_shipping_details
+    description: "GRAIN: (address_id). Country only: no street, phone or postcode."
+    columns:
+      - name: address_id
+        data_tests: [unique, not_null]
+      - name: country_code
+        description: Null would mean a country the mapping does not know.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [FR, DE, IT, ES, NL, BE]
