@@ -7,11 +7,12 @@ lesson; the input to the FinOps work of lesson 9.
 
 Read on **2026-11-01** from the
 [Cloud Storage pricing page](https://cloud.google.com/storage/pricing),
-single-region bucket, flat namespace, in USD. The page gives storage per
-GiB-hour; per GiB-month figures below use 730 hours. The per-GiB rates shown
-were those of the page's default region; we did not switch the selector to
-Belgium, so **they match the $0.020 we used for `europe-west1` in lesson 2's
-exercise but should be confirmed on the page** for that region.
+single-region bucket, flat namespace, in USD, and **confirmed for
+`europe-west1` on 2026-11-03**: with the region selector set to Belgium
+(europe-west1) and the Monthly view, storage reads $0.02 / $0.01 / $0.004 /
+$0.0012 per GiB-month, the same figures as below. Operation and retrieval
+charges are not set per region: the page gives one table for every
+single-region bucket, which is the one used here.
 
 | Item | Standard | Nearline | Coldline | Archive |
 |---|---:|---:|---:|---:|
@@ -66,3 +67,4 @@ data grows.
 | Lesson | What was added |
 |---|---|
 | L02 | Prices, bronze bucket storage and operations, ×100 scenario |
+| L02 | Storage prices confirmed for `europe-west1` on the pricing page (2026-11-03) |
