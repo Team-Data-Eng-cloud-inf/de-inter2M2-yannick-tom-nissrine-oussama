@@ -32,8 +32,10 @@ flowchart LR
     ONE["One-off load"]
   end
 
-  subgraph LAKE["Cloud Storage · europe-west1"]
-    BRZ[("Bronze<br/>partitioned Parquet<br/>unchanged")]
+  subgraph LAKE["gs://data-engineering-i2-ytno-bronze · europe-west1"]
+    BRZ[("Bronze · bronze/legacy_csv/TABLE/<br/>Parquet Snappy, text as exported<br/>orders, order_items: order_month=<br/>payment: created_month=<br/>others: ingest_date=")]
+    LC["Lifecycle on bronze/<br/>Nearline 30 d · Coldline 90 d · Archive 365 d"]
+    ACL["Read + create: 4 group members<br/>Admin: project Owners / Editors<br/>Public access: blocked"]
   end
 
   subgraph DWH["BigQuery · europe-west1"]
@@ -48,7 +50,7 @@ flowchart LR
 
   PG --> EXT --> BRZ
   KF --> CON --> BRZ
-  CSV --> ONE --> BRZ
+  CSV -->|"L02 · legacy_to_bronze.py<br/>135 objects, 0.1 GiB"| ONE --> BRZ
   BRZ -->|load| SLV --> GLD
   GLD --> ML
   GLD --> ANA
@@ -83,9 +85,11 @@ lesson that builds it.
 | ADR | Decision | Status |
 |---|---|---|
 | [0001](adr/0001-target-architecture.md) | Two-tier: Cloud Storage lake for bronze, BigQuery warehouse for silver and gold | accepted |
+| [0002](adr/0002-bronze-layout.md) | Bronze as Snappy Parquet; month partitions for orders and payments, export-date partitions for the rest | accepted |
 
 ## Change log
 
 | Lesson | What changed |
 |---|---|
 | L01 | First version: target architecture, layer guarantees |
+| L02 | Bronze bucket built: name, region, layout, lifecycle and who can read it ([iam](../infra/iam.md)). Legacy export landed by hand; ingestion and warehouse still planned |
