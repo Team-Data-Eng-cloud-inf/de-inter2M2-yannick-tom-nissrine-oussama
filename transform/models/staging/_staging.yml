@@ -18,6 +18,16 @@ models:
           arguments:
             combination_of_columns: [order_id, p_id]
     columns:
+      # L07 quality gate: declared on this model, so a failure skips every
+      # model downstream of it and gold keeps its last good version. The same
+      # test on the marts only ran after the marts were replaced (fire drill,
+      # docs/orchestration.md).
+      - name: p_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_product')
+                field: p_id
       - name: qty
         data_tests:
           - dbt_utils.accepted_range:

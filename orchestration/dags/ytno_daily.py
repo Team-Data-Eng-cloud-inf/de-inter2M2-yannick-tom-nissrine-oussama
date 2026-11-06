@@ -22,6 +22,12 @@ WAREHOUSE = "ytno_warehouse"
 # The seven streams the connector lands (ingestion/connection.yaml).
 TABLES = "orders order_items review product_reviews product customer_shipping shipping_details"
 
+# The day a run covers, from the run and never from the clock. A run triggered
+# without a logical date (Airflow 3: `airflow dags trigger` with no date) has no
+# data interval, and `{{ data_interval_start | ds }}` alone failed to render
+# (2026-11-06): fall back to the moment the run was created.
+RUN_DAY = "{{ (data_interval_start | default(dag_run.run_after, true)) | ds }}"
+
 # The company's stack (albert-marketplace) runs on this Docker network;
 # inside it the database is `db` and Kafka is `kafka:9092`.
 SHOP_NETWORK = "albert-marketplace_default"
@@ -29,6 +35,7 @@ SHOP_NETWORK = "albert-marketplace_default"
 # Paths on the HOST machine: Airflow asks the host's Docker to start the containers.
 HOST_DIR = os.environ["HOST_DIR"]
 GCLOUD_DIR = os.environ["GCLOUD_DIR"]
+REPO_DIR = os.environ["REPO_DIR"]
 
 # Google credentials, read-only, where the images' "app" user looks for them.
 gcloud = Mount(source=GCLOUD_DIR, target="/home/app/.config/gcloud",
@@ -41,6 +48,13 @@ gcloud_ro = Mount(source=GCLOUD_DIR, target="/gcloud-ro",
 # this mount every run starts from zero and re-lands the whole history.
 state = Mount(source=f"{HOST_DIR}/state/ingestion", target="/app/ingestion/state",
               type="bind")
+# The dbt project from the repository, read-only, over the copy baked into the
+# image: the DAG runs the models and tests that are committed, including the
+# lesson 7 gate (transform/tests/assert_order_lines_have_a_product.sql).
+dbt_models = Mount(source=f"{REPO_DIR}/transform/models", target="/app/models",
+                   type="bind", read_only=True)
+dbt_tests = Mount(source=f"{REPO_DIR}/transform/tests", target="/app/tests",
+                  type="bind", read_only=True)
 
 # bronze (Parquet in the bucket) -> BigQuery, one table per stream.
 # --replace = WRITE_TRUNCATE: the table becomes exactly what bronze holds,
@@ -123,7 +137,7 @@ with DAG(
             "BRONZE_BUCKET": BUCKET,
             # The period comes from the run, not the clock. The connector does
             # not use it yet: it reads "everything after the cursor".
-            "RUN_DAY": "{{ data_interval_start | ds }}",
+            "RUN_DAY": RUN_DAY,
         },
         mounts=[gcloud, state],
         auto_remove="success",
@@ -145,7 +159,7 @@ with DAG(
             "KAFKA_GROUP_ID": "ytno-bronze-clickstream",
             "GCP_PROJECT_ID": PROJECT,
             "BRONZE_BUCKET": BUCKET,
-            "RUN_DAY": "{{ data_interval_start | ds }}",
+            "RUN_DAY": RUN_DAY,
         },
         mounts=[gcloud],
         auto_remove="success",
@@ -162,16 +176,37 @@ with DAG(
         mount_tmp_dir=False,
     )
 
-    # Silver and gold, built and tested. If a test fails, dbt skips everything
-    # downstream of it: this task is also the quality gate.
-    dbt_build = DockerOperator(
-        task_id="dbt_build",
+    # The quality gate, in two steps. One `dbt build` was an alarm, not a lock:
+    # a relationships test reads two models, and dbt skips nothing downstream
+    # when it fails, so the marts were rebuilt with the bad row (fire drills,
+    # 2026-11-06, docs/orchestration.md). Splitting the build lets Airflow do
+    # the locking: gold is only rebuilt when every silver test passed.
+    dbt_common = dict(
         image=f"{REGISTRY}/ytno-dbt:{TAG}",
-        command="build",
-        mounts=[gcloud],
+        mounts=[gcloud, dbt_models, dbt_tests],
+        # A failed data test fails the same way 5 minutes later (fire drill:
+        # 4 identical attempts, 23 minutes before the alert). dbt already
+        # retries a failed BigQuery job itself (profiles.yml, job_retries).
+        retries=0,
         auto_remove="success",
         mount_tmp_dir=False,
     )
 
+    # Sources, staging and intermediate models, with their tests.
+    dbt_silver = DockerOperator(
+        task_id="dbt_silver",
+        command=["build", "--select", "source:bronze",
+                 "path:models/staging", "path:models/intermediate"],
+        **dbt_common,
+    )
+
+    # The marts and their tests. Default trigger rule (all_success): if
+    # dbt_silver failed, this does not run and gold keeps its last good build.
+    dbt_gold = DockerOperator(
+        task_id="dbt_gold",
+        command=["build", "--select", "path:models/marts"],
+        **dbt_common,
+    )
+
     # Both ingestions run at the same time; the load waits for both.
-    [ingest_postgres, ingest_clickstream] >> load_warehouse >> dbt_build
+    [ingest_postgres, ingest_clickstream] >> load_warehouse >> dbt_silver >> dbt_gold
