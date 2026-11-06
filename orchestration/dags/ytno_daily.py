@@ -7,8 +7,9 @@ import datetime as dt
 import os
 
 import pendulum
+import requests
 from airflow.providers.docker.operators.docker import DockerOperator
-from airflow.sdk import DAG
+from airflow.sdk import DAG, Variable
 from docker.types import Mount
 
 # The images the group published in lesson 6 (tag from scripts/images-in-use.txt).
@@ -22,11 +23,11 @@ WAREHOUSE = "ytno_warehouse"
 TABLES = "orders order_items review product_reviews product customer_shipping shipping_details"
 
 # The company's stack (albert-marketplace) runs on this Docker network;
-# inside it the database is `db` and Kafka is `kafka:9092`.          # NEW
-SHOP_NETWORK = "albert-marketplace_default"                           # NEW
+# inside it the database is `db` and Kafka is `kafka:9092`.
+SHOP_NETWORK = "albert-marketplace_default"
 
 # Paths on the HOST machine: Airflow asks the host's Docker to start the containers.
-HOST_DIR = os.environ["HOST_DIR"]                                     # NEW
+HOST_DIR = os.environ["HOST_DIR"]
 GCLOUD_DIR = os.environ["GCLOUD_DIR"]
 
 # Google credentials, read-only, where the images' "app" user looks for them.
@@ -36,7 +37,7 @@ gcloud = Mount(source=GCLOUD_DIR, target="/home/app/.config/gcloud",
 # (gcloud writes to its config folder, so it cannot use a read-only one directly).
 gcloud_ro = Mount(source=GCLOUD_DIR, target="/gcloud-ro",
                   type="bind", read_only=True)
-# NEW: the cursors live on the host, so they survive the container. Without
+# The cursors live on the host, so they survive the container. Without
 # this mount every run starts from zero and re-lands the whole history.
 state = Mount(source=f"{HOST_DIR}/state/ingestion", target="/app/ingestion/state",
               type="bind")
@@ -59,6 +60,37 @@ for t in {TABLES}; do
 done
 """
 
+# Where a failed task is reported (lesson 7, deliverable 3):
+# 1. the Discord server ytno-pipeline, through a webhook whose URL is the
+#    Airflow Variable discord_webhook (a secret: never in this file);
+# 2. always, a line in C:\de\l07\logs\alerts\failures.log on the host, so the
+#    alert survives if Discord is down.
+ALERT_FILE = "/opt/airflow/logs/alerts/failures.log"
+
+
+def notify_failure(context):
+    """Called once, when a task has failed for the last time, not on each retry."""
+    ti = context["task_instance"]
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    error = repr(context.get("exception"))[:300]
+    line = (f"{now} FAILED dag={ti.dag_id} task={ti.task_id} "
+            f"run={ti.run_id} try={ti.try_number} error={error}\n")
+
+    os.makedirs(os.path.dirname(ALERT_FILE), exist_ok=True)
+    with open(ALERT_FILE, "a", encoding="utf-8") as f:
+        f.write(line)
+    print("ALERT " + line, flush=True)
+
+    try:
+        url = Variable.get("discord_webhook")
+        message = (f"🔴 **{ti.dag_id} / {ti.task_id}** failed after {ti.try_number} tries\n"
+                   f"run: `{ti.run_id}`\nerror: `{error}`\n"
+                   f"What to do: docs/runbooks/failed-run.md")
+        requests.post(url, json={"content": message}, timeout=10).raise_for_status()
+    except Exception as exc:  # the file above already holds the alert
+        print(f"ALERT not sent to Discord: {exc}", flush=True)
+
+
 with DAG(
     dag_id="ytno_daily",
     schedule="@daily",
@@ -67,11 +99,14 @@ with DAG(
     default_args={
         "retries": 2,
         "retry_delay": dt.timedelta(minutes=5),
+        # Fires after the LAST attempt only. on_retry_callback would fire on
+        # every attempt and teach everyone to ignore the alerts.
+        "on_failure_callback": notify_failure,
     },
     tags=["ytno", "l07"],
 ) as dag:
 
-    # NEW: PostgreSQL -> bronze, the seven streams of connection.yaml.
+    # PostgreSQL -> bronze, the seven streams of connection.yaml.
     ingest_postgres = DockerOperator(
         task_id="ingest_postgres",
         image=f"{REGISTRY}/ytno-ingestion:{TAG}",
@@ -94,6 +129,7 @@ with DAG(
         auto_remove="success",
         mount_tmp_dir=False,
     )
+
     # Kafka clickstream -> bronze, bounded to 5 minutes so the run ends.
     # The consumer commits its Kafka offsets only after bronze has the batch
     # (at least once), so its position lives in Kafka, not in a file.
@@ -115,6 +151,7 @@ with DAG(
         auto_remove="success",
         mount_tmp_dir=False,
     )
+
     load_warehouse = DockerOperator(
         task_id="load_warehouse",
         image="google/cloud-sdk:slim",
