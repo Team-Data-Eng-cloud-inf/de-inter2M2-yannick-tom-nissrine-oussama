@@ -94,7 +94,27 @@ with DAG(
         auto_remove="success",
         mount_tmp_dir=False,
     )
-
+    # Kafka clickstream -> bronze, bounded to 5 minutes so the run ends.
+    # The consumer commits its Kafka offsets only after bronze has the batch
+    # (at least once), so its position lives in Kafka, not in a file.
+    ingest_clickstream = DockerOperator(
+        task_id="ingest_clickstream",
+        image=f"{REGISTRY}/ytno-ingestion:{TAG}",
+        command=["ingestion/consume_clickstream.py",
+                 "--max-seconds", "300", "--flush-seconds", "60"],
+        network_mode=SHOP_NETWORK,
+        environment={
+            "KAFKA_BOOTSTRAP_SERVERS": "kafka:9092",
+            "KAFKA_TOPIC": "clickstream",
+            "KAFKA_GROUP_ID": "ytno-bronze-clickstream",
+            "GCP_PROJECT_ID": PROJECT,
+            "BRONZE_BUCKET": BUCKET,
+            "RUN_DAY": "{{ data_interval_start | ds }}",
+        },
+        mounts=[gcloud],
+        auto_remove="success",
+        mount_tmp_dir=False,
+    )
     load_warehouse = DockerOperator(
         task_id="load_warehouse",
         image="google/cloud-sdk:slim",
@@ -116,4 +136,5 @@ with DAG(
         mount_tmp_dir=False,
     )
 
-    ingest_postgres >> load_warehouse >> dbt_build    # NEW: ingestion first
+    # Both ingestions run at the same time; the load waits for both.
+    [ingest_postgres, ingest_clickstream] >> load_warehouse >> dbt_build
