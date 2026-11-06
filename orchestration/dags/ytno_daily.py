@@ -15,24 +15,33 @@ from docker.types import Mount
 REGISTRY = "europe-west1-docker.pkg.dev/data-engineering-i2/dataeng"
 TAG = "2026-11-02-d5b428a"
 
-PROJECT = "data-engineering-i2"                      # NEW
-BUCKET = "data-engineering-i2-ytno-bronze"           # NEW
-WAREHOUSE = "ytno_warehouse"                         # NEW
-# The seven streams the connector lands (ingestion/connection.yaml).  # NEW
+PROJECT = "data-engineering-i2"
+BUCKET = "data-engineering-i2-ytno-bronze"
+WAREHOUSE = "ytno_warehouse"
+# The seven streams the connector lands (ingestion/connection.yaml).
 TABLES = "orders order_items review product_reviews product customer_shipping shipping_details"
 
+# The company's stack (albert-marketplace) runs on this Docker network;
+# inside it the database is `db` and Kafka is `kafka:9092`.          # NEW
+SHOP_NETWORK = "albert-marketplace_default"                           # NEW
+
 # Paths on the HOST machine: Airflow asks the host's Docker to start the containers.
+HOST_DIR = os.environ["HOST_DIR"]                                     # NEW
 GCLOUD_DIR = os.environ["GCLOUD_DIR"]
 
 # Google credentials, read-only, where the images' "app" user looks for them.
 gcloud = Mount(source=GCLOUD_DIR, target="/home/app/.config/gcloud",
                type="bind", read_only=True)
-# NEW: the same credentials for the cloud-sdk image, which copies them before use
+# The same credentials for the cloud-sdk image, which copies them before use
 # (gcloud writes to its config folder, so it cannot use a read-only one directly).
 gcloud_ro = Mount(source=GCLOUD_DIR, target="/gcloud-ro",
                   type="bind", read_only=True)
+# NEW: the cursors live on the host, so they survive the container. Without
+# this mount every run starts from zero and re-lands the whole history.
+state = Mount(source=f"{HOST_DIR}/state/ingestion", target="/app/ingestion/state",
+              type="bind")
 
-# NEW: bronze (Parquet in the bucket) -> BigQuery, one table per stream.
+# bronze (Parquet in the bucket) -> BigQuery, one table per stream.
 # --replace = WRITE_TRUNCATE: the table becomes exactly what bronze holds,
 # so running this twice leaves the same rows as running it once.
 LOAD = f"""
@@ -62,7 +71,30 @@ with DAG(
     tags=["ytno", "l07"],
 ) as dag:
 
-    # NEW
+    # NEW: PostgreSQL -> bronze, the seven streams of connection.yaml.
+    ingest_postgres = DockerOperator(
+        task_id="ingest_postgres",
+        image=f"{REGISTRY}/ytno-ingestion:{TAG}",
+        command=["ingestion/sync_postgres.py"],
+        network_mode=SHOP_NETWORK,
+        environment={
+            "PGHOST": "db",
+            "PGPORT": "5432",
+            "PGDATABASE": "marketplace",
+            "PGUSER": "postgres",
+            # From an Airflow Variable, never from this file.
+            "PGPASSWORD": "{{ var.value.pg_password }}",
+            "GCP_PROJECT_ID": PROJECT,
+            "BRONZE_BUCKET": BUCKET,
+            # The period comes from the run, not the clock. The connector does
+            # not use it yet: it reads "everything after the cursor".
+            "RUN_DAY": "{{ data_interval_start | ds }}",
+        },
+        mounts=[gcloud, state],
+        auto_remove="success",
+        mount_tmp_dir=False,
+    )
+
     load_warehouse = DockerOperator(
         task_id="load_warehouse",
         image="google/cloud-sdk:slim",
@@ -84,4 +116,4 @@ with DAG(
         mount_tmp_dir=False,
     )
 
-    load_warehouse >> dbt_build    # NEW: dbt only reads what the load just wrote
+    ingest_postgres >> load_warehouse >> dbt_build    # NEW: ingestion first
