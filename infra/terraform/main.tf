@@ -1,0 +1,99 @@
+# The platform built by hand in lessons 2 to 7, written down. Every resource
+# below already existed when this file was written: imports.tf adopts them, and
+# `terraform plan` printing "No changes" is the proof that this file describes
+# what is really there (docs/infra.md).
+
+# ---------------------------------------------------------------------------
+# Bronze (lesson 2, ADR-0002): the landing zone. Everything else is rebuilt
+# from it (ADR-0007), so the settings here are the ones that protect it.
+# ---------------------------------------------------------------------------
+resource "google_storage_bucket" "bronze" {
+  name          = "${var.project_id}-${var.prefix}-bronze"
+  location      = upper(var.region) # the API reports EUROPE-WEST1; lower case would plan a replace
+  storage_class = "STANDARD"
+
+  # Access decided by IAM bindings only, no per-object ACLs (infra/iam.md).
+  uniform_bucket_level_access = true
+  # The bucket cannot be made public, even by mistake: it holds customers' names,
+  # addresses and phone numbers.
+  public_access_prevention = "enforced"
+
+  # Refuse to delete the bucket while it holds objects. A typo in `name` or
+  # `location` plans a replace (destroy, then create); with this false, that
+  # replace fails instead of emptying bronze.
+  force_destroy = false
+
+  # Read from `gcloud storage buckets describe` on 2026-11-07. Not in any doc
+  # until now: four labels set when the bucket was made in lesson 2.
+  labels = {
+    environment = "lab"
+    layer       = "bronze"
+    lesson      = "l02"
+    team        = var.prefix
+  }
+
+  # A deleted object stays recoverable for 7 days. Also a copy that survives an
+  # erasure request (lesson 10), so it is a choice, not a default we forgot.
+  soft_delete_policy {
+    retention_duration_seconds = 604800
+  }
+
+  # infra/lifecycle.json, applied on 2026-11-01. Cooler classes as bronze ages;
+  # no Delete rule, because bronze promises that nothing which arrived is lost.
+  lifecycle_rule {
+    condition {
+      age            = 30
+      matches_prefix = ["bronze/"]
+    }
+    action {
+      type          = "SetStorageClass"
+      storage_class = "NEARLINE"
+    }
+  }
+  lifecycle_rule {
+    condition {
+      age            = 90
+      matches_prefix = ["bronze/"]
+    }
+    action {
+      type          = "SetStorageClass"
+      storage_class = "COLDLINE"
+    }
+  }
+  lifecycle_rule {
+    condition {
+      age            = 365
+      matches_prefix = ["bronze/"]
+    }
+    action {
+      type          = "SetStorageClass"
+      storage_class = "ARCHIVE"
+    }
+  }
+}
+
+# ---------------------------------------------------------------------------
+# Warehouse (lessons 4-5, ADR-0004/0005). Terraform owns the datasets, not the
+# tables in them: load_warehouse replaces the tables every run (ADR-0007) and
+# dbt rebuilds silver and gold, so declaring tables here would make every
+# pipeline run look like drift.
+# ---------------------------------------------------------------------------
+# Bronze working set, reloaded from the bucket by load_warehouse every day (L04).
+resource "google_bigquery_dataset" "warehouse" {
+  dataset_id  = "${var.prefix}_warehouse"
+  description = "Bronze working set, tuned tables and the daily-demand view (lesson 4)"
+  labels      = { team = var.prefix, layer = "warehouse", environment = "lab", lesson = "l04" }
+  location    = upper(var.region)
+}
+
+# dbt staging and intermediate views: one agreed version of each record (L05).
+resource "google_bigquery_dataset" "silver" {
+  dataset_id = "${var.prefix}_silver"
+  location   = upper(var.region)
+}
+
+# dbt marts at declared, tested grains: the only layer consumers read (L05).
+resource "google_bigquery_dataset" "gold" {
+  dataset_id = "${var.prefix}_gold"
+  location   = upper(var.region)
+}
