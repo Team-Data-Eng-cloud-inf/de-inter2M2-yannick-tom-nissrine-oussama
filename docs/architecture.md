@@ -42,7 +42,7 @@ flowchart LR
 
   subgraph DWH["BigQuery · europe-west1 · dbt in image ytno-dbt (L06)"]
     WH[("ytno_warehouse · L04<br/>7 native tables from bronze/postgres<br/>orders_p, order_items_p: month partitions<br/>mv_daily_demand · ext_clickstream<br/>cap 1 GiB per query")]
-    SLV[("Silver · ytno_silver · L05<br/>dbt views: 7 staging, 3 intermediate<br/>deduplicated, typed, twins flagged")]
+    SLV[("Silver · ytno_silver · L05<br/>dbt: 7 staging, 3 intermediate<br/>views, 3 most-read as tables (L09)<br/>deduplicated, typed, twins flagged")]
     GLD[("Gold · ytno_gold · L05<br/>dbt tables: fct_order_items, fct_daily_demand<br/>dim_product, dim_date, dim_country<br/>58 tests on every build")]
   end
 
@@ -63,7 +63,7 @@ flowchart LR
   AF{{"Airflow 3.3 · L07 · DAG ytno_daily, @daily<br/>[ingest_postgres, ingest_clickstream]<br/>→ load_warehouse (bq load --replace)<br/>→ dbt_silver → dbt_gold (gold only if silver tests pass)<br/>alert to Discord on final failure"}} -.-> ING
   AF -.->|"load_warehouse"| WH
   AF -.->|"dbt_silver, dbt_gold"| DWH
-  TF{{"Terraform 1.16 · L08 · infra/terraform/<br/>declares the bronze bucket, its lifecycle and member access,<br/>ytno_warehouse, ytno_silver, ytno_gold<br/>state in gs://data-engineering-i2-ytno-tfstate (versioned)<br/>fmt + validate on every PR"}} -.-> LAKE
+  TF{{"Terraform 1.16 · L08 · infra/terraform/<br/>declares the bronze bucket, its lifecycle and member access,<br/>ytno_warehouse, ytno_silver, ytno_gold<br/>state in gs://data-engineering-i2-ytno-tfstate (versioned)<br/>fmt + validate on every PR<br/>L09: labels team, environment, pipeline, layer on everything"}} -.-> LAKE
   TF -.-> DWH
 ```
 
@@ -94,10 +94,11 @@ lesson that builds it.
 | [0002](adr/0002-bronze-layout.md) | Bronze as Snappy Parquet; month partitions for orders and payments, export-date partitions for the rest | accepted |
 | [0003](adr/0003-ingestion-modes.md) | Incremental on identity keys for the database, full refresh for products, at-least-once consumer for the clickstream | accepted |
 | [0004](adr/0004-warehouse-pricing.md) | BigQuery on demand, `maximum_bytes_billed` 1 GiB per query | accepted |
-| [0005](adr/0005-materialisations.md) | Silver as views, gold as tables | accepted |
+| [0005](adr/0005-materialisations.md) | Silver as views, gold as tables | accepted, amended L09: three silver models as tables |
 | [0006](adr/0006-image-tags.md) | Images tagged `<date>-<sha>` in the course's Artifact Registry, 3 newest kept | accepted |
 | [0007](adr/0007-idempotency.md) | Reruns are safe: positions saved after the write, warehouse replaced from bronze, silver and gold rebuilt by dbt | accepted |
 | [0008](adr/0008-remote-state.md) | Terraform state in a versioned Cloud Storage bucket, `gs://data-engineering-i2-ytno-tfstate` | accepted |
+| [0009](adr/0009-cost-attribution.md) | Spend attributed by four labels on every resource and on every dbt query job; a project per team and required tags at ten teams | accepted |
 
 ## Change log
 
@@ -111,3 +112,4 @@ lesson that builds it.
 | L06 | Ingestion and dbt packaged as images `ytno-ingestion` and `ytno-dbt` in Artifact Registry (`dataeng`), pinned, non-root, reproduced byte for byte ([reproduce](reproduce.md)) |
 | L07 | Airflow runs the whole pipeline daily with no manual step: both ingestions in parallel, bronze reloaded into `ytno_warehouse`, `dbt build` as the quality gate, alert to Discord ([orchestration](orchestration.md), [failed-run runbook](runbooks/failed-run.md)). The scheduler runs on one laptop, the only machine allowed to write bronze from now on |
 | L08 | The bucket, its lifecycle rules, soft delete, labels and the 8 member bindings, and the three datasets, declared in `infra/terraform/` and adopted with import blocks: `terraform plan` prints "No changes". State in a versioned bucket made by hand; `fmt` and `validate` run on every pull request. A drift on the soft-delete window was caused, caught and overwritten; the ML team's service account could not be created (`iam.serviceAccounts.create` denied) ([infra](infra.md), [ADR-0008](adr/0008-remote-state.md)) |
+| L09 | Label convention (`team`, `environment`, `pipeline`, `layer`) on every Terraform resource through `default_labels`, on dbt's tables and views, and on every dbt query job; the three most-read silver views stored as tables, which cut a build from 827 to 515 MiB processed ([costs](costs.md), [ADR-0009](adr/0009-cost-attribution.md)) |

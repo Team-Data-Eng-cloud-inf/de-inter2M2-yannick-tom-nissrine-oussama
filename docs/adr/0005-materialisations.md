@@ -1,6 +1,6 @@
 # ADR-0005: Silver as views, gold as tables
 
-- **Status:** accepted
+- **Status:** accepted, amended in L09 (below)
 - **Date:** 2026-11-02
 - **Author:** Yannick Martini
 - **Lesson:** L05
@@ -68,3 +68,14 @@ Set once in `transform/dbt_project.yml` (`+materialized`), not per model.
   one consumer, or a streaming path (ADR-0001), not views everywhere.
 - **Silver queried often by people**: materialise the heavy intermediate model
   (`int_orders_deduplicated`) as a table.
+
+## Amendment, lesson 9 (2026-11-08)
+
+The third case above happened, but for tests rather than people: measured per
+build, **77 % of a `dbt build`'s bytes were tests**, most of them re-running
+silver views (costs.md §4). `stg_product`, `stg_order_items` and
+`int_orders_deduplicated` are now **tables**, set with a `config` line in each
+model rather than in `dbt_project.yml`: the scheduled pipeline mounts the
+models over its image, so the change reaches it without a new image. One build:
+827.0 → 515.5 MiB processed, for 36.7 MiB more stored. The other silver models
+stay views.

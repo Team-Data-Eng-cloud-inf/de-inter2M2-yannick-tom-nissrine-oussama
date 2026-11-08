@@ -1,0 +1,88 @@
+
+## Runs: one row per dbt invocation (jobs < 10 min apart)
+
+user_email | run_no | started | queries | test_queries | mib_processed | mib_by_tests | mib_billed
+ymartini@albertschool.com | 1 | 2026-11-01 23:09:42.419000+00:00 | 83 | 58 | 771.1 | 494.3 | 1131.0
+ymartini@albertschool.com | 2 | 2026-11-02 08:47:00.257000+00:00 | 73 | 58 | 615.7 | 489.4 | 907.0
+ymartini@albertschool.com | 3 | 2026-11-02 09:38:04.076000+00:00 | 73 | 58 | 640.3 | 505.9 | 940.0
+ymartini@albertschool.com | 4 | 2026-11-02 09:53:40.899000+00:00 | 146 | 116 | 1274.0 | 1005.2 | 1850.0
+ooubenal@albertschool.com | 1 | 2026-11-03 16:34:07.906000+00:00 | 42 | 12 | None | 0.0 | None
+ooubenal@albertschool.com | 2 | 2026-11-06 10:04:26.313000+00:00 | 146 | 116 | 1275.7 | 1006.9 | 1860.0
+ooubenal@albertschool.com | 3 | 2026-11-06 10:27:55.561000+00:00 | 73 | 58 | 640.3 | 505.9 | 940.0
+ooubenal@albertschool.com | 4 | 2026-11-06 11:00:23.946000+00:00 | 73 | 58 | 665.1 | 521.7 | 958.0
+ooubenal@albertschool.com | 5 | 2026-11-06 11:30:55.486000+00:00 | 73 | 58 | 684.7 | 533.2 | 977.0
+ooubenal@albertschool.com | 6 | 2026-11-06 13:40:01.433000+00:00 | 73 | 58 | 704.8 | 545.2 | 996.0
+ooubenal@albertschool.com | 7 | 2026-11-06 13:59:53.371000+00:00 | 365 | 290 | 3502.6 | 2704.6 | 4890.0
+ooubenal@albertschool.com | 8 | 2026-11-06 15:30:17.358000+00:00 | 74 | 59 | 739.5 | 579.9 | 1031.0
+ooubenal@albertschool.com | 9 | 2026-11-06 15:43:27.877000+00:00 | 74 | 59 | 737.8 | 578.2 | 1021.0
+ooubenal@albertschool.com | 10 | 2026-11-06 16:03:57.501000+00:00 | 148 | 118 | 1521.9 | 1186.4 | 2094.0
+ooubenal@albertschool.com | 11 | 2026-11-06 16:18:21.029000+00:00 | 340 | 270 | 3781.5 | 3054.3 | 5027.0
+ymartini@albertschool.com | 5 | 2026-11-08 20:13:19.526000+00:00 | 148 | 118 | 1342.4 | 909.7 | 2021.0
+
+## Nodes: average MiB per execution, across all runs, top 25
+
+node | executions | avg_mib | total_mib
+model.ytno.fct_order_items | 26 | 69.37 | 1803.6
+model.ytno.dim_product | 26 | 53.88 | 1400.8
+test.ytno.assert_twin_orders_removed | 27 | 41.97 | 1133.3
+test.ytno.not_null_int_orders_deduplicated_is_twin.4dbb2469a3 | 27 | 41.91 | 1131.6
+test.ytno.not_null_stg_product_p_name.9ca2fda3f9 | 27 | 38.0 | 1026.1
+test.ytno.unique_int_orders_deduplicated_order_id.dd4a74ead2 | 27 | 29.36 | 792.8
+test.ytno.not_null_int_orders_deduplicated_order_id.93881bd080 | 27 | 29.36 | 792.8
+test.ytno.dbt_utils_accepted_range_stg_order_items_qty__1.ca05f02605 | 27 | 23.75 | 641.1
+test.ytno.dbt_utils_accepted_range_stg_order_items_unit_price__0.88dca12fd4 | 27 | 23.4 | 631.8
+test.ytno.not_null_stg_order_items_unit_price.ec7ea802e9 | 27 | 23.4 | 631.8
+test.ytno.unique_int_buyer_country_c_id.9b2aa31ad3 | 27 | 22.32 | 602.5
+test.ytno.not_null_int_buyer_country_c_id.68807024ae | 27 | 22.32 | 602.5
+test.ytno.dbt_utils_unique_combination_of_columns_stg_order_items_order_id__p_id.5efab22e6d | 27 | 20.87 | 563.6
+test.ytno.not_null_stg_orders_buyer_id.246a39c3f5 | 27 | 15.53 | 419.3
+test.ytno.dbt_utils_unique_combination_of_columns_stg_customer_shipping_address_id__c_id.865ea09079 | 27 | 13.73 | 370.8
+test.ytno.relationships_stg_order_items_p_id__p_id__ref_stg_product_.885b8d30c0 | 9 | 36.13 | 325.2
+test.ytno.not_null_stg_product_p_id.75421a3b86 | 27 | 11.95 | 322.7
+test.ytno.unique_stg_product_p_id.202f680e62 | 27 | 11.95 | 322.7
+test.ytno.dbt_utils_accepted_range_int_product_ratings_avg_rating__5__1.40c7122463 | 27 | 11.04 | 298.1
+test.ytno.not_null_stg_orders_order_date.2177a3e8bb | 27 | 10.78 | 291.2
+model.ytno.dim_date | 26 | 10.78 | 280.3
+test.ytno.relationships_stg_product_reviews_review_id__review_id__ref_stg_review_.9b3477edaa | 27 | 10.19 | 275.2
+test.ytno.unique_int_product_ratings_p_id.563244f93b | 27 | 10.19 | 275.2
+test.ytno.not_null_int_product_ratings_p_id.6d92648ec3 | 27 | 10.19 | 275.2
+test.ytno.accepted_values_stg_shipping_details_country_code__FR__DE__IT__ES__NL__BE.0a282fe7b6 | 27 | 9.59 | 258.9
+
+## Labelled runs (lesson 9 onwards): one row per invocation_id
+
+invocation_id | user_email | started | queries | test_queries | mib_processed | mib_by_tests | mib_silver | mib_gold | mib_billed
+aa63004c-7a71-4ccb-9025-e9ce6f64a2bf | ymartini@albertschool.com | 2026-11-08 20:13:19.526000+00:00 | 74 | 59 | 827.0 | 635.1 | 562.5 | 212.5 | 1118.0
+9ee41e6b-ad52-4507-80f3-d5940624ad6d | ymartini@albertschool.com | 2026-11-08 20:15:44.760000+00:00 | 74 | 59 | 515.5 | 274.6 | 384.9 | 120.5 | 903.0
+
+## Storage of our tables (__TABLES__, logical bytes)
+
+dataset | table | type | rows | mib | last_modified
+ytno_warehouse | product | table | 428580 | 163.9 | 2026-11-06
+ytno_warehouse | review | table | 111322 | 31.01 | 2026-11-06
+ytno_warehouse | review_c | table | 111322 | 31.01 | 2026-11-01
+ytno_warehouse | order_items | table | 417642 | 30.98 | 2026-11-06
+ytno_warehouse | shipping_details | table | 200001 | 24.49 | 2026-11-06
+ytno_warehouse | orders | table | 227545 | 21.05 | 2026-11-06
+ytno_warehouse | orders_p | table | 223558 | 20.68 | 2026-11-01
+ytno_warehouse | orders_pd | table | 223558 | 20.68 | 2026-11-01
+ytno_warehouse | mv_daily_demand | table | 358480 | 17.78 | 2026-11-07
+ytno_warehouse | order_items_p | table | 410108 | 16.73 | 2026-11-01
+ytno_warehouse | customer_shipping | table | 200001 | 15.83 | 2026-11-06
+ytno_warehouse | product_reviews | table | 111322 | 6.58 | 2026-11-06
+ytno_warehouse | ext_clickstream | external | 0 | 0.0 | 2026-11-01
+ytno_silver | stg_order_items | table | 417642 | 17.52 | 2026-11-08
+ytno_silver | int_orders_deduplicated | table | 227545 | 11.94 | 2026-11-08
+ytno_silver | stg_product | table | 42858 | 7.24 | 2026-11-08
+ytno_silver | int_buyer_country | view | 0 | 0.0 | 2026-11-08
+ytno_silver | int_product_ratings | view | 0 | 0.0 | 2026-11-08
+ytno_silver | stg_customer_shipping | view | 0 | 0.0 | 2026-11-08
+ytno_silver | stg_orders | view | 0 | 0.0 | 2026-11-08
+ytno_silver | stg_product_reviews | view | 0 | 0.0 | 2026-11-08
+ytno_silver | stg_review | view | 0 | 0.0 | 2026-11-08
+ytno_silver | stg_shipping_details | view | 0 | 0.0 | 2026-11-08
+ytno_gold | fct_order_items | table | 213357 | 14.65 | 2026-11-08
+ytno_gold | fct_daily_demand | table | 212421 | 11.34 | 2026-11-08
+ytno_gold | dim_product | table | 42858 | 7.56 | 2026-11-08
+ytno_gold | dim_date | table | 1116 | 0.06 | 2026-11-08
+ytno_gold | dim_country | table | 7 | 0.0 | 2026-11-08
+ytno_gold | daily_demand_published | table | 0 | 0.0 | 2026-11-02
