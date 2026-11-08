@@ -12,10 +12,13 @@ if ! gcloud storage buckets describe "$BUCKET" >/dev/null 2>&1; then
     --location=europe-west1 --uniform-bucket-level-access --public-access-prevention
 fi
 
+# Labels: the convention of docs/costs.md, by hand because Terraform does not
+# manage this bucket (pipeline=terraform: it serves Terraform, not the DAG).
 # Versioning: every apply writes a new generation of the state file, so a
 # deleted or corrupted state can be restored from the previous one (ADR-0008).
 gcloud storage buckets update "$BUCKET" --versioning \
-  --update-labels=team=ytno,environment=lab,layer=terraform-state,lesson=l08
+  --update-labels=team=ytno,environment=lab,pipeline=terraform,layer=terraform-state \
+  --remove-labels=lesson
 
 # Same as bronze (infra/iam.md): the project is shared by the cohort, and the
 # default projectViewer bindings would let any student read our state, which
