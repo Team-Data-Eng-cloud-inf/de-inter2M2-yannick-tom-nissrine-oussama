@@ -1,0 +1,14 @@
+
+## pii-contact: projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/6047910923132072031
+taxonomy: {'name': 'projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258', 'displayName': 'ytno-data-classes', 'description': "Albert's Marketplace, group ytno: personal-data classes enforced on BigQuery columns (docs/governance.md)", 'policyTagCount': 2, 'taxonomyTimestamps': {'createTime': '2026-11-08T20:58:44.314Z', 'updateTime': '2026-11-08T20:58:44.539Z'}, 'activatedPolicyTypes': ['FINE_GRAINED_ACCESS_CONTROL'], 'service': {}}
+taxonomy IAM policy: {'etag': 'ACAB'}
+we hold on the taxonomy: {'permissions': ['datacatalog.categories.fineGrainedGet', 'datacatalog.taxonomies.delete', 'datacatalog.taxonomies.get']}
+we hold on the tag: {'permissions': ['datacatalog.categories.fineGrainedGet', 'datacatalog.categories.getIamPolicy', 'datacatalog.categories.setIamPolicy']}
+tag IAM policy: {'etag': 'ACAB'}
+
+## pii-location: projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/5197280080268951200
+taxonomy: {'name': 'projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258', 'displayName': 'ytno-data-classes', 'description': "Albert's Marketplace, group ytno: personal-data classes enforced on BigQuery columns (docs/governance.md)", 'policyTagCount': 2, 'taxonomyTimestamps': {'createTime': '2026-11-08T20:58:44.314Z', 'updateTime': '2026-11-08T20:58:44.539Z'}, 'activatedPolicyTypes': ['FINE_GRAINED_ACCESS_CONTROL'], 'service': {}}
+taxonomy IAM policy: {'etag': 'ACAB'}
+we hold on the taxonomy: {'permissions': ['datacatalog.categories.fineGrainedGet', 'datacatalog.taxonomies.delete', 'datacatalog.taxonomies.get']}
+we hold on the tag: {'permissions': ['datacatalog.categories.fineGrainedGet', 'datacatalog.categories.getIamPolicy', 'datacatalog.categories.setIamPolicy']}
+tag IAM policy: {'etag': 'ACAB'}

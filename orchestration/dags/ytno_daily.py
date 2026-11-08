@@ -51,6 +51,12 @@ state = Mount(source=f"{HOST_DIR}/state/ingestion", target="/app/ingestion/state
 # The dbt project from the repository, read-only, over the copy baked into the
 # image: the DAG runs the models and tests that are committed, including the
 # lesson 7 gate (transform/tests/assert_order_lines_have_a_product.sql).
+# Tagged schemas (lesson 10, docs/governance.md), read-only. A load with
+# --replace takes its schema from the Parquet file, which has no policy tag, so
+# every run would silently remove the column protection; load_warehouse puts
+# these schemas back right after the loads.
+schemas = Mount(source=f"{REPO_DIR}/governance/schemas", target="/schemas",
+                type="bind", read_only=True)
 dbt_models = Mount(source=f"{REPO_DIR}/transform/models", target="/app/models",
                    type="bind", read_only=True)
 dbt_tests = Mount(source=f"{REPO_DIR}/transform/tests", target="/app/tests",
@@ -71,6 +77,16 @@ for t in {TABLES}; do
      "{WAREHOUSE}.$t" "$prefix/*"
   bq --project_id={PROJECT} --location=europe-west1 query --nouse_legacy_sql --format=csv \\
      "SELECT '$t' AS table_name, COUNT(*) AS n_rows FROM {WAREHOUSE}.$t"
+done
+# Lesson 10: put the policy tags back (see the `schemas` mount). Between the
+# load and this line, a few seconds, the columns are untagged.
+for f in /schemas/*.json; do
+  t="$(basename "$f" .json)"
+  bq --project_id={PROJECT} update --schema "$f" "{PROJECT}:{WAREHOUSE}.$t"
+  # No tag back means grep finds nothing, which fails the task under pipefail:
+  # a protection that silently disappeared becomes an alert instead.
+  n=$(bq --project_id={PROJECT} show --schema --format=json "{PROJECT}:{WAREHOUSE}.$t" | grep -o '"policyTags"' | wc -l)
+  echo "$t: $n tagged columns"
 done
 """
 
@@ -171,7 +187,7 @@ with DAG(
         image="google/cloud-sdk:slim",
         entrypoint="/bin/bash",
         command=["-c", LOAD],
-        mounts=[gcloud_ro],
+        mounts=[gcloud_ro, schemas],
         auto_remove="success",
         mount_tmp_dir=False,
     )

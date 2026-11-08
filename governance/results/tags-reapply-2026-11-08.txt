@@ -1,0 +1,10 @@
+re-applied shipping_details.json
+ytno_warehouse.shipping_details.address_id | INTEGER | -
+ytno_warehouse.shipping_details.street_address | STRING | ['projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/6047910923132072031']
+ytno_warehouse.shipping_details.city | STRING | ['projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/5197280080268951200']
+ytno_warehouse.shipping_details.state | STRING | ['projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/5197280080268951200']
+ytno_warehouse.shipping_details.zip | STRING | ['projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/5197280080268951200']
+ytno_warehouse.shipping_details.country | STRING | -
+ytno_warehouse.shipping_details.phone | STRING | ['projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/6047910923132072031']
+ytno_warehouse.shipping_details._extracted_at | STRING | -
+ytno_warehouse.shipping_details.ingest_date | DATE | -

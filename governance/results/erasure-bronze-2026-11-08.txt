@@ -1,0 +1,9 @@
+# Bronze objects holding buyer sha256 00002742bb1896787df323b0348220b80e1217cd7368a0b5167fba26dfe7faae
+
+gs://data-engineering-i2-ytno-bronze/bronze/postgres/orders/order_month=2025-11/
+gs://data-engineering-i2-ytno-bronze/bronze/postgres/review/ingest_date=2026-11-01/
+gs://data-engineering-i2-ytno-bronze/bronze/postgres/customer_shipping/ingest_date=2026-11-01/
+gs://data-engineering-i2-ytno-bronze/bronze/postgres/order_items/order_month=2025-11/
+gs://data-engineering-i2-ytno-bronze/bronze/postgres/shipping_details/ingest_date=2026-11-01/
+gs://data-engineering-i2-ytno-bronze/bronze/clickstream/event_date=2026-10-02/
+plus the legacy export, same partitions: gs://data-engineering-i2-ytno-bronze/bronze/legacy_csv/{orders,order_items,review,customer_shipping,shipping_details,customer,buyer,...}/

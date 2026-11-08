@@ -1,0 +1,10 @@
+reloaded: 200001 rows
+ytno_warehouse.shipping_details.address_id | INTEGER | -
+ytno_warehouse.shipping_details.street_address | STRING | -
+ytno_warehouse.shipping_details.city | STRING | -
+ytno_warehouse.shipping_details.state | STRING | -
+ytno_warehouse.shipping_details.zip | STRING | -
+ytno_warehouse.shipping_details.country | STRING | -
+ytno_warehouse.shipping_details.phone | STRING | -
+ytno_warehouse.shipping_details._extracted_at | STRING | -
+ytno_warehouse.shipping_details.ingest_date | DATE | -
