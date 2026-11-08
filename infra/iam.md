@@ -55,9 +55,32 @@ table that no longer matches the bucket is worse than no table.
   customer, needs a project Owner or Editor. This is deliberate for bronze; we
   revisit it in lesson 10.
 
+# Access to the BigQuery datasets
+
+Every grant on the group's datasets in `data-engineering-i2`, as applied.
+
+**Checked on 2026-11-05** with `python scripts/grant_dataset_access.py`, which
+prints each dataset's user grants after applying them.
+
+| Dataset | Principal | Role | Why |
+|---|---|---|---|
+| `ytno_warehouse`, `ytno_silver`, `ytno_gold` | `user:ymartini@albertschool.com` | `OWNER` | Created the datasets (lesson 4 and 5) |
+| same three | `user:tbouillaguet@albertschool.com`, `user:nifegh@albertschool.com`, `user:ooubenal@albertschool.com` | `WRITER` (= `roles/bigquery.dataEditor`) | The DAG runs the warehouse load and dbt with the credentials of whoever runs it: a teammate's run failed on access until this grant (request of 2026-11-05). Data Editor creates and replaces tables and views; it cannot delete a dataset or change access |
+
+BigQuery shows `roles/bigquery.dataEditor` granted on a dataset as the basic
+role `WRITER`; they are the same grant.
+
+**Known gap:** grants are per person, not per group. Every new member needs
+the script re-run with their address added, and a member who leaves keeps
+access until removed by hand. A Google group would fix both; we cannot create
+one in the school's domain. These grants are not in Terraform yet: lesson 8
+declared the datasets but not who can write to them. Adding them as
+`google_bigquery_dataset_iam_member` is planned with lesson 10 (access).
+
 ## Change log
 
 | Date | Change | By |
 |---|---|---|
 | 2026-11-01 | Bucket created; group members granted `objectViewer` + `objectCreator`; `projectViewer` bindings removed | Yannick Martini |
 | 2026-11-03 | Re-checked, no change: bindings, uniform access, public access prevention, 7-day soft delete and the three lifecycle rules all match the bucket | Oussama Oubenal |
+| 2026-11-05 | BigQuery: the three other members granted Data Editor on `ytno_warehouse`, `ytno_silver`, `ytno_gold` | Yannick Martini |
