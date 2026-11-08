@@ -9,15 +9,27 @@ clean-targets: ["target", "dbt_packages"]
 
 # Materialisations: ADR-0005. Datasets: <target dataset>_<schema>, i.e.
 # ytno_silver and ytno_gold (see macros/generate_schema_name.sql).
+# Every query dbt runs is labelled, so its bytes can be attributed (lesson 9,
+# ADR-0009): the comment is built in macros/ytno_query_comment.sql and
+# job-label turns each of its keys into a BigQuery job label.
+query-comment:
+  comment: "{{ ytno_query_comment(node) }}"
+  job-label: true
+
 models:
   ytno:
-    +labels: {team: ytno}
+    # The label convention of docs/costs.md, on every table and view dbt
+    # creates; `layer` per folder below.
+    +labels: {team: ytno, environment: lab, pipeline: ytno-daily}
     staging:
       +materialized: view
       +schema: silver
+      +labels: {layer: silver}
     intermediate:
       +materialized: view
       +schema: silver
+      +labels: {layer: silver}
     marts:
       +materialized: table
       +schema: gold
+      +labels: {layer: gold}

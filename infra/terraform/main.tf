@@ -23,14 +23,10 @@ resource "google_storage_bucket" "bronze" {
   # replace fails instead of emptying bronze.
   force_destroy = false
 
-  # Read from `gcloud storage buckets describe` on 2026-11-07. Not in any doc
-  # until now: four labels set when the bucket was made in lesson 2.
-  labels = {
-    environment = "lab"
-    layer       = "bronze"
-    lesson      = "l02"
-    team        = var.prefix
-  }
+  # team, environment and pipeline come from default_labels (providers.tf).
+  # Until lesson 9 this bucket also carried lesson = "l02"; dropped because no
+  # cost question is answered by it and git history already says when.
+  labels = { layer = "bronze" }
 
   # A deleted object stays recoverable for 7 days. Also a copy that survives an
   # erasure request (lesson 10), so it is a choice, not a default we forgot.
@@ -82,18 +78,22 @@ resource "google_storage_bucket" "bronze" {
 resource "google_bigquery_dataset" "warehouse" {
   dataset_id  = "${var.prefix}_warehouse"
   description = "Bronze working set, tuned tables and the daily-demand view (lesson 4)"
-  labels      = { team = var.prefix, layer = "warehouse", environment = "lab", lesson = "l04" }
+  labels      = { layer = "warehouse" }
   location    = upper(var.region)
 }
 
 # dbt staging and intermediate views: one agreed version of each record (L05).
+# Unlabelled from L05 to L09: nothing it stored could be attributed until then.
 resource "google_bigquery_dataset" "silver" {
   dataset_id = "${var.prefix}_silver"
   location   = upper(var.region)
+  labels     = { layer = "silver" }
 }
 
 # dbt marts at declared, tested grains: the only layer consumers read (L05).
+# Unlabelled from L05 to L09: nothing it stored could be attributed until then.
 resource "google_bigquery_dataset" "gold" {
   dataset_id = "${var.prefix}_gold"
   location   = upper(var.region)
+  labels     = { layer = "gold" }
 }

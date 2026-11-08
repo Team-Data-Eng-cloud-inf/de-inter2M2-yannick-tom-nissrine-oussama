@@ -1,0 +1,137 @@
+
+## 1. Our BigQuery work per day, last 30 days (zero-filled)
+
+day | queries | loads | gib_processed | gib_billed
+2026-10-10 | 0 | 0 | 0.0 | 0.0
+2026-10-11 | 0 | 0 | 0.0 | 0.0
+2026-10-12 | 0 | 0 | 0.0 | 0.0
+2026-10-13 | 0 | 0 | 0.0 | 0.0
+2026-10-14 | 0 | 0 | 0.0 | 0.0
+2026-10-15 | 0 | 0 | 0.0 | 0.0
+2026-10-16 | 0 | 0 | 0.0 | 0.0
+2026-10-17 | 0 | 0 | 0.0 | 0.0
+2026-10-18 | 0 | 0 | 0.0 | 0.0
+2026-10-19 | 0 | 0 | 0.0 | 0.0
+2026-10-20 | 0 | 0 | 0.0 | 0.0
+2026-10-21 | 0 | 0 | 0.0 | 0.0
+2026-10-22 | 0 | 0 | 0.0 | 0.0
+2026-10-23 | 0 | 0 | 0.0 | 0.0
+2026-10-24 | 0 | 0 | 0.0 | 0.0
+2026-10-25 | 0 | 0 | 0.0 | 0.0
+2026-10-26 | 0 | 0 | 0.0 | 0.0
+2026-10-27 | 0 | 0 | 0.0 | 0.0
+2026-10-28 | 0 | 0 | 0.0 | 0.0
+2026-10-29 | 0 | 0 | 0.0 | 0.0
+2026-10-30 | 0 | 0 | 0.0 | 0.0
+2026-10-31 | 0 | 0 | 0.0 | 0.0
+2026-11-01 | 115 | 7 | 1.152 | 1.528
+2026-11-02 | 304 | 7 | 2.691 | 3.683
+2026-11-03 | 0 | 0 | 0.0 | 0.0
+2026-11-04 | 0 | 0 | 0.0 | 0.0
+2026-11-05 | 0 | 0 | 0.0 | 0.0
+2026-11-06 | 1519 | 70 | 16.394 | 19.805
+2026-11-07 | 0 | 0 | 0.0 | 0.0
+2026-11-08 | 0 | 0 | 0.0 | 0.0
+
+## 2. Top 15 statements by bytes processed, last 30 days
+
+user_email | job_kind | statement | runs | gib_processed | first_day | last_day
+ooubenal@albertschool.com |  | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 716 | 6.962 | 2026-11-06 | 2026-11-06
+ooubenal@albertschool.com |  | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "model.ytn | 197 | 1.952 | 2026-11-06 | 2026-11-06
+ymartini@albertschool.com |  | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 178 | 1.415 | 2026-11-01 | 2026-11-02
+ooubenal@albertschool.com | c | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 52 | 0.593 | 2026-11-06 | 2026-11-06
+ooubenal@albertschool.com | b | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 50 | 0.536 | 2026-11-06 | 2026-11-06
+ymartini@albertschool.com |  | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "model.ytn | 43 | 0.46 | 2026-11-01 | 2026-11-02
+ooubenal@albertschool.com | a | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 41 | 0.37 | 2026-11-06 | 2026-11-06
+ooubenal@albertschool.com | e | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 30 | 0.302 | 2026-11-06 | 2026-11-06
+ooubenal@albertschool.com | d | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 34 | 0.295 | 2026-11-06 | 2026-11-06
+ooubenal@albertschool.com | f | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 41 | 0.267 | 2026-11-06 | 2026-11-06
+ooubenal@albertschool.com | d | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "model.ytn | 8 | 0.147 | 2026-11-06 | 2026-11-06
+ooubenal@albertschool.com | b | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "model.ytn | 15 | 0.145 | 2026-11-06 | 2026-11-06
+ymartini@albertschool.com | c | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 13 | 0.138 | 2026-11-01 | 2026-11-02
+ymartini@albertschool.com | b | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 11 | 0.126 | 2026-11-01 | 2026-11-02
+ymartini@albertschool.com | d | /* {"app": "dbt", "dbt_version": "1.12.5", "profile_name": "ytno", "target_name": "dev", "node_id": "test.ytno | 9 | 0.101 | 2026-11-01 | 2026-11-02
+
+## 3. Our work by person, and whether the job carried a team label, last 30 days
+
+user_email | team_label | jobs | gib_processed
+ooubenal@albertschool.com | (no team label) | 1589 | 16.394
+ymartini@albertschool.com | (no team label) | 432 | 3.829
+bigquery-adminbot@system.gserviceaccount.com | (no team label) | 1 | 0.013
+
+## 4. Storage per table in our datasets, and the last time a job read it
+
+FAILED: BadRequest: 400 INFORMATION_SCHEMA.TABLE_STORAGE hasn't been enabled for project data-engineering-i2.
+
+## 5. Automatic materialized-view refreshes on our datasets, last 30 days
+
+(no rows)
+
+## 6. Our datasets and their labels
+
+dataset | created | labels
+ytno_warehouse | 2026-11-01 | [STRUCT("environment", "lab"), STRUCT("layer", "warehouse"), STRUCT("lesson", "l04"), STRUCT("team", "ytno")]
+
+## 7. Billing export or billing view visible in the project
+
+table_schema | table_name | table_type
+l09_NG | gcp_billing_export_v1_demo | BASE TABLE
+l09_chanelle | gcp_billing_export_v1_demo | BASE TABLE
+l09_demo_weiling | gcp_billing_export_v1_demo | BASE TABLE
+l09_demo_weiling | my_costs | VIEW
+l09_fl | gcp_billing_export_v1_demo | BASE TABLE
+l09_nahel_finops | bill | BASE TABLE
+
+## 8. Cloud Storage: bytes and objects per bucket and folder
+
+data-engineering-i2-ytno-bronze | labels={'layer': 'bronze', 'lesson': 'l02', 'team': 'ytno', 'environment': 'lab'} | 349 objects | 0.2160 GiB
+  bronze/_dlq/clickstream | 1 objects | 0.00 MiB
+  bronze/clickstream/event_date=2026-09-17 | 3 objects | 0.20 MiB
+  bronze/clickstream/event_date=2026-09-18 | 13 objects | 0.42 MiB
+  bronze/clickstream/event_date=2026-09-19 | 5 objects | 0.05 MiB
+  bronze/clickstream/event_date=2026-09-25 | 5 objects | 0.34 MiB
+  bronze/clickstream/event_date=2026-09-26 | 7 objects | 0.39 MiB
+  bronze/clickstream/event_date=2026-09-27 | 7 objects | 0.38 MiB
+  bronze/clickstream/event_date=2026-09-28 | 6 objects | 0.41 MiB
+  bronze/clickstream/event_date=2026-09-29 | 8 objects | 0.41 MiB
+  bronze/clickstream/event_date=2026-09-30 | 5 objects | 0.38 MiB
+  bronze/clickstream/event_date=2026-10-01 | 15 objects | 0.45 MiB
+  bronze/clickstream/event_date=2026-10-02 | 6 objects | 0.40 MiB
+  bronze/clickstream/event_date=2026-10-03 | 11 objects | 0.42 MiB
+  bronze/clickstream/event_date=2026-10-04 | 15 objects | 0.22 MiB
+  bronze/legacy_csv/buyer | 1 objects | 3.16 MiB
+  bronze/legacy_csv/carrier | 1 objects | 0.00 MiB
+  bronze/legacy_csv/cart | 1 objects | 0.00 MiB
+  bronze/legacy_csv/cart_items | 1 objects | 0.00 MiB
+  bronze/legacy_csv/category | 1 objects | 0.00 MiB
+  bronze/legacy_csv/customer | 1 objects | 7.80 MiB
+  bronze/legacy_csv/customer_payment | 1 objects | 3.79 MiB
+  bronze/legacy_csv/customer_shipping | 1 objects | 7.37 MiB
+  bronze/legacy_csv/daily_deals | 1 objects | 0.00 MiB
+  bronze/legacy_csv/discount | 1 objects | 0.00 MiB
+  bronze/legacy_csv/order_items | 37 objects | 5.18 MiB
+  bronze/legacy_csv/orders | 37 objects | 7.36 MiB
+  bronze/legacy_csv/payment | 37 objects | 6.93 MiB
+  bronze/legacy_csv/payment_details | 1 objects | 4.81 MiB
+  bronze/legacy_csv/product | 1 objects | 6.93 MiB
+  bronze/legacy_csv/product_images | 1 objects | 4.10 MiB
+  bronze/legacy_csv/product_reviews | 1 objects | 1.96 MiB
+  bronze/legacy_csv/returns | 1 objects | 0.00 MiB
+  bronze/legacy_csv/review | 1 objects | 17.37 MiB
+  bronze/legacy_csv/review_images | 1 objects | 1.75 MiB
+  bronze/legacy_csv/seller | 1 objects | 1.16 MiB
+  bronze/legacy_csv/seller_products | 1 objects | 1.33 MiB
+  bronze/legacy_csv/seller_reviews | 1 objects | 2.06 MiB
+  bronze/legacy_csv/shipment | 1 objects | 7.72 MiB
+  bronze/legacy_csv/shipping_details | 1 objects | 8.89 MiB
+  bronze/legacy_csv/subscription | 1 objects | 2.05 MiB
+  bronze/legacy_csv/wishlist_item | 1 objects | 0.91 MiB
+  bronze/postgres/customer_shipping | 1 objects | 6.18 MiB
+  bronze/postgres/order_items | 46 objects | 5.13 MiB
+  bronze/postgres/orders | 47 objects | 5.82 MiB
+  bronze/postgres/product | 10 objects | 71.35 MiB
+  bronze/postgres/product_reviews | 1 objects | 1.23 MiB
+  bronze/postgres/review | 1 objects | 16.61 MiB
+  bronze/postgres/shipping_details | 1 objects | 7.70 MiB
+data-engineering-i2-ytno-tfstate | labels={'team': 'ytno', 'lesson': 'l08', 'layer': 'terraform-state', 'environment': 'lab'} | 1 objects | 0.0000 GiB
+  platform/default.tfstate | 1 objects | 0.03 MiB

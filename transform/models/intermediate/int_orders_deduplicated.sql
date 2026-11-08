@@ -1,3 +1,8 @@
+{{ config(materialized='table') }}
+-- Stored as a table, not a view, since lesson 9 (docs/costs.md, section 5):
+-- the twin rule (a window over every order) ran again for each of its 4
+-- tests and for fct_order_items.
+-- A view re-ran this query for every test and model that read it.
 -- One row per order_id, with is_twin: true for the source's duplicated orders.
 --
 -- The defect: every historical order exists twice. The twin has another

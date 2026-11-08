@@ -1,3 +1,8 @@
+{{ config(materialized='table') }}
+-- Stored as a table, not a view, since lesson 9 (docs/costs.md, section 5):
+-- read by 5 tests and 2 models per build, each re-running the deduplication
+-- of every order line ever landed.
+-- A view re-ran this query for every test and model that read it.
 -- One row per (order_id, p_id).
 -- Fixes: price_at_purchase arrives as text (the connector keeps NUMERIC as
 --   exact text, ADR-0003): cast to NUMERIC, which holds its two decimals.
