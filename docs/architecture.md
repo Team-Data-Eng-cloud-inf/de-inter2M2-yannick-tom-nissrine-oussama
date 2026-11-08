@@ -60,8 +60,9 @@ flowchart LR
   GLD --> ML
   GLD --> ANA
 
-  AF{{"Airflow · L07<br/>schedules every job"}} -.-> ING
-  AF -.-> DWH
+  AF{{"Airflow 3.3 · L07 · DAG ytno_daily, @daily<br/>[ingest_postgres, ingest_clickstream]<br/>→ load_warehouse (bq load --replace)<br/>→ dbt_silver → dbt_gold (gold only if silver tests pass)<br/>alert to Discord on final failure"}} -.-> ING
+  AF -.->|"load_warehouse"| WH
+  AF -.->|"dbt_silver, dbt_gold"| DWH
   TF{{"Terraform · L08<br/>declares bucket, datasets, IAM"}} -.-> LAKE
   TF -.-> DWH
 ```
@@ -95,6 +96,7 @@ lesson that builds it.
 | [0004](adr/0004-warehouse-pricing.md) | BigQuery on demand, `maximum_bytes_billed` 1 GiB per query | accepted |
 | [0005](adr/0005-materialisations.md) | Silver as views, gold as tables | accepted |
 | [0006](adr/0006-image-tags.md) | Images tagged `<date>-<sha>` in the course's Artifact Registry, 3 newest kept | accepted |
+| [0007](adr/0007-idempotency.md) | Reruns are safe: positions saved after the write, warehouse replaced from bronze, silver and gold rebuilt by dbt | accepted |
 
 ## Change log
 
@@ -106,3 +108,4 @@ lesson that builds it.
 | L04 | Bronze working set loaded into BigQuery `ytno_warehouse`; month partitions and clustering where they pay, daily-demand materialised view, 1 GiB cap ([tuning](warehouse-tuning.md), [slow-query runbook](runbooks/slow-query.md)) |
 | L05 | Silver and gold built by dbt in `transform/`: twins removed, address and review fan-outs handled, grains declared and tested ([acceptance criteria](acceptance-criteria.md), [lineage](lineage.md)) |
 | L06 | Ingestion and dbt packaged as images `ytno-ingestion` and `ytno-dbt` in Artifact Registry (`dataeng`), pinned, non-root, reproduced byte for byte ([reproduce](reproduce.md)) |
+| L07 | Airflow runs the whole pipeline daily with no manual step: both ingestions in parallel, bronze reloaded into `ytno_warehouse`, `dbt build` as the quality gate, alert to Discord ([orchestration](orchestration.md), [failed-run runbook](runbooks/failed-run.md)). The scheduler runs on one laptop, the only machine allowed to write bronze from now on |
