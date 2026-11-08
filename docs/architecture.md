@@ -63,7 +63,7 @@ flowchart LR
   AF{{"Airflow 3.3 · L07 · DAG ytno_daily, @daily<br/>[ingest_postgres, ingest_clickstream]<br/>→ load_warehouse (bq load --replace)<br/>→ dbt_silver → dbt_gold (gold only if silver tests pass)<br/>alert to Discord on final failure"}} -.-> ING
   AF -.->|"load_warehouse"| WH
   AF -.->|"dbt_silver, dbt_gold"| DWH
-  TF{{"Terraform · L08<br/>declares bucket, datasets, IAM"}} -.-> LAKE
+  TF{{"Terraform 1.16 · L08 · infra/terraform/<br/>declares the bronze bucket, its lifecycle and member access,<br/>ytno_warehouse, ytno_silver, ytno_gold<br/>state in gs://data-engineering-i2-ytno-tfstate (versioned)<br/>fmt + validate on every PR"}} -.-> LAKE
   TF -.-> DWH
 ```
 
@@ -97,6 +97,7 @@ lesson that builds it.
 | [0005](adr/0005-materialisations.md) | Silver as views, gold as tables | accepted |
 | [0006](adr/0006-image-tags.md) | Images tagged `<date>-<sha>` in the course's Artifact Registry, 3 newest kept | accepted |
 | [0007](adr/0007-idempotency.md) | Reruns are safe: positions saved after the write, warehouse replaced from bronze, silver and gold rebuilt by dbt | accepted |
+| [0008](adr/0008-remote-state.md) | Terraform state in a versioned Cloud Storage bucket, `gs://data-engineering-i2-ytno-tfstate` | accepted |
 
 ## Change log
 
@@ -109,3 +110,4 @@ lesson that builds it.
 | L05 | Silver and gold built by dbt in `transform/`: twins removed, address and review fan-outs handled, grains declared and tested ([acceptance criteria](acceptance-criteria.md), [lineage](lineage.md)) |
 | L06 | Ingestion and dbt packaged as images `ytno-ingestion` and `ytno-dbt` in Artifact Registry (`dataeng`), pinned, non-root, reproduced byte for byte ([reproduce](reproduce.md)) |
 | L07 | Airflow runs the whole pipeline daily with no manual step: both ingestions in parallel, bronze reloaded into `ytno_warehouse`, `dbt build` as the quality gate, alert to Discord ([orchestration](orchestration.md), [failed-run runbook](runbooks/failed-run.md)). The scheduler runs on one laptop, the only machine allowed to write bronze from now on |
+| L08 | The bucket, its lifecycle rules, soft delete, labels and the 8 member bindings, and the three datasets, declared in `infra/terraform/` and adopted with import blocks: `terraform plan` prints "No changes". State in a versioned bucket made by hand; `fmt` and `validate` run on every pull request. A drift on the soft-delete window was caused, caught and overwritten; the ML team's service account could not be created (`iam.serviceAccounts.create` denied) ([infra](infra.md), [ADR-0008](adr/0008-remote-state.md)) |
