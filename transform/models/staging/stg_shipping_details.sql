@@ -16,4 +16,9 @@ select
         when 'Belgium' then 'BE'
     end as country_code
 from {{ source('bronze', 'shipping_details') }}
+-- Erasure (lesson 10): the addresses of an erased customer: dropped.
+where address_id not in (
+    select address_id from {{ source('bronze', 'customer_shipping') }}
+    where address_id is not null and ifnull(to_hex(sha256(c_id)) in (select buyer_hash from {{ ref('erasure_requests') }}), false)
+)
 qualify row_number() over (partition by address_id order by _extracted_at) = 1

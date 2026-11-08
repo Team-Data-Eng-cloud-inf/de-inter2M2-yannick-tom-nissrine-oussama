@@ -11,4 +11,6 @@ select
     rating,
     seller_product_flag
 from {{ source('bronze', 'review') }}
+-- Erasure (lesson 10): an erased buyer's reviews are their own words: dropped.
+where not ifnull(to_hex(sha256(buyer_id)) in (select buyer_hash from {{ ref('erasure_requests') }}), false)
 qualify row_number() over (partition by review_id order by _extracted_at) = 1

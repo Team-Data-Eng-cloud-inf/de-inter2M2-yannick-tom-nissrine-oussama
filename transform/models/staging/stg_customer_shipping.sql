@@ -6,4 +6,6 @@ select
     c_id,
     is_default = '1' as is_default
 from {{ source('bronze', 'customer_shipping') }}
+-- Erasure (lesson 10): an erased customer's addresses: dropped.
+where not ifnull(to_hex(sha256(c_id)) in (select buyer_hash from {{ ref('erasure_requests') }}), false)
 qualify row_number() over (partition by address_id, c_id order by _extracted_at) = 1
