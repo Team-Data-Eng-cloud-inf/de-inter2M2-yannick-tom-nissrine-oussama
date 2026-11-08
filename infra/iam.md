@@ -2,11 +2,15 @@
 
 Every IAM binding on `gs://data-engineering-i2-ytno-bronze`, as applied.
 
-**Checked on 2026-11-01** with:
+**Checked on 2026-11-03** with:
 
 ```bash
 gcloud storage buckets get-iam-policy gs://data-engineering-i2-ytno-bronze
+gcloud storage buckets describe gs://data-engineering-i2-ytno-bronze
 ```
+
+The first gives the bindings below, the second the bucket settings and the
+lifecycle rules, which match [`lifecycle.json`](lifecycle.json).
 
 Re-run it after any change, and update this table in the same pull request. A
 table that no longer matches the bucket is worse than no table.
@@ -69,12 +73,14 @@ role `WRITER`; they are the same grant.
 **Known gap:** grants are per person, not per group. Every new member needs
 the script re-run with their address added, and a member who leaves keeps
 access until removed by hand. A Google group would fix both; we cannot create
-one in the school's domain. Lesson 8 declares these grants in Terraform
-(`google_bigquery_dataset_iam_member`).
+one in the school's domain. These grants are not in Terraform yet: lesson 8
+declared the datasets but not who can write to them. Adding them as
+`google_bigquery_dataset_iam_member` is planned with lesson 10 (access).
 
 ## Change log
 
 | Date | Change | By |
 |---|---|---|
 | 2026-11-01 | Bucket created; group members granted `objectViewer` + `objectCreator`; `projectViewer` bindings removed | Yannick Martini |
+| 2026-11-03 | Re-checked, no change: bindings, uniform access, public access prevention, 7-day soft delete and the three lifecycle rules all match the bucket | Oussama Oubenal |
 | 2026-11-05 | BigQuery: the three other members granted Data Editor on `ytno_warehouse`, `ytno_silver`, `ytno_gold` | Yannick Martini |

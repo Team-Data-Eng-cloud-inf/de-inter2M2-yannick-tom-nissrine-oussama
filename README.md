@@ -18,8 +18,8 @@ the end of the course it holds the platform your group defends orally:
 |---|---|---|
 | Yannick Martini | YannickMartini-hub | |
 | Tom Bouillaguet | tbouillaguet-max | |
-| Prénom Nom | @pseudo | |
-| Prénom Nom | @pseudo | |
+| Oussama Oubenal | ooubenal-code | |
+| Nissrine Ifegh | niss-if | |
 
 ## Run it on a new machine
 

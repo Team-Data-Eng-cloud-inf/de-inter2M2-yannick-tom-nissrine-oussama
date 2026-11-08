@@ -1,0 +1,29 @@
+# Lesson 8: every pull request that touches infra/ is checked for formatting
+# and validity. No cloud access and no key: `init -backend=false` sets up the
+# providers without reaching the state bucket. `plan` stays on our machines
+# (or Cloud Shell), where our own Google login already works.
+name: terraform
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/terraform.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.16.4" # the version that wrote .terraform.lock.hcl
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
