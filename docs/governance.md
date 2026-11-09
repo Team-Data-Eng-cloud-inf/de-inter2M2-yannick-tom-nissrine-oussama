@@ -310,8 +310,8 @@ A documented gap is a finding; these are ours.
    (lesson 8), so "Pipeline" in the matrix is Oussama's account, which is also
    an engineer.
 6. **A few seconds without tags every day**, between `load_warehouse`'s load
-   and its re-apply. The fix reaches the scheduled pipeline when the Airflow
-   machine pulls this branch.
+   and its re-apply. Running in the scheduled pipeline since 2026-11-09
+   (change log below).
 7. **Bronze is not column-protected.** Every member is `objectViewer` on the
    bucket and can read `customer` (names, emails, phones) in the legacy
    export. Narrowing that means a second bucket for personal tables, readable

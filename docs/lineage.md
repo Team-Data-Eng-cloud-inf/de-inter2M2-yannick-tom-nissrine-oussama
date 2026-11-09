@@ -17,6 +17,11 @@ flowchart LR
   s_pr[(bronze.product_reviews)]:::src --> stg_product_reviews:::silver
   s_cs[(bronze.customer_shipping)]:::src --> stg_customer_shipping:::silver
   s_sd[(bronze.shipping_details)]:::src --> stg_shipping_details:::silver
+  erasure_requests:::silver --> stg_orders
+  erasure_requests --> stg_review
+  erasure_requests --> stg_product_reviews
+  erasure_requests --> stg_customer_shipping
+  erasure_requests --> stg_shipping_details
 
   stg_orders --> int_orders_deduplicated:::silver
   stg_order_items --> int_orders_deduplicated
@@ -35,8 +40,11 @@ flowchart LR
   stg_shipping_details --> dim_country:::gold
 ```
 
-Grey: bronze sources (`ytno_warehouse`). Blue: silver views (`ytno_silver`).
-Gold: tables (`ytno_gold`).
+Grey: bronze sources (`ytno_warehouse`). Blue: silver (`ytno_silver`), views
+except `stg_product`, `stg_order_items` and `int_orders_deduplicated`, stored as
+tables since lesson 9 (ADR-0005, amendment). Gold: tables (`ytno_gold`).
+`erasure_requests` (lesson 10) is the hashed list of people to erase, read by
+five staging models ([erasure runbook](runbooks/erasure.md)).
 
 ## If our most upstream source changed shape tomorrow
 

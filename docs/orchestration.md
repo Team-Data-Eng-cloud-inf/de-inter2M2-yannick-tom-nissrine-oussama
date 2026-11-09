@@ -25,8 +25,8 @@ Until the third fire drill (section 4) the last two were one task,
 |---|---|---|---|
 | `ingest_postgres` | `ytno-ingestion:2026-11-02-d5b428a` | `sync_postgres.py`: the 7 streams of `connection.yaml` into `bronze/postgres/` | ~1 min |
 | `ingest_clickstream` | same | `consume_clickstream.py --max-seconds 300 --flush-seconds 60`: Kafka into `bronze/clickstream/`, invalid events to `bronze/_dlq/` | 5 min (bounded) |
-| `load_warehouse` | `google/cloud-sdk:slim` | `bq load --replace` of the 7 bronze prefixes into `ytno_warehouse`, then a row count per table in the log | ~2 min |
-| `dbt_silver` | `ytno-dbt:2026-11-02-d5b428a`, with `transform/models` and `transform/tests` mounted from the repository | `dbt build` of the bronze sources, staging and intermediate models: 44 nodes, views in `ytno_silver` and their tests | ~45 s |
+| `load_warehouse` | `google/cloud-sdk:slim` | `bq load --replace` of the 7 bronze prefixes into `ytno_warehouse`, then a row count per table in the log; since lesson 10, re-applies the policy tags of `governance/schemas/*.json` (mounted read-only) and fails if none came back ([governance](governance.md)) | ~2 min |
+| `dbt_silver` | `ytno-dbt:2026-11-02-d5b428a`, with `transform/models` and `transform/tests` mounted from the repository | `dbt build` of the bronze sources, staging and intermediate models: 44 nodes, views (three tables since lesson 9) in `ytno_silver` and their tests | ~45 s |
 | `dbt_gold` | same | `dbt build` of the marts: 30 nodes, tables in `ytno_gold` and their tests. Runs only if `dbt_silver` succeeded | ~45 s |
 
 - **Schedule:** `@daily`, `catchup=False`, from 2026-11-01.
