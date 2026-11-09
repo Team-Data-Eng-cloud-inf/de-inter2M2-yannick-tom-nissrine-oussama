@@ -327,3 +327,4 @@ A documented gap is a finding; these are ours.
 | Date | Change | By |
 |---|---|---|
 | 2026-11-08 | First version: classes, owners, 173 columns, access matrix, enforcement, gaps | Yannick Martini |
+| 2026-11-09 | Checked in production: the scheduled run of 2026-11-09 (Airflow, `ytno_daily`) reloaded `shipping_details` with `--replace` and `load_warehouse` put the tags back (`shipping_details: 5 tagged columns`); `bq show --schema` confirms `street_address`, `city`, `state`, `zip`, `phone` tagged and `address_id`, `country` untagged. `dbt_silver` PASS=44 ERROR=0, `dbt_gold` PASS=30 ERROR=0. The run first failed on an expired gcloud sign-in (runbook 3b), not on the tags | Oussama Oubenal |
