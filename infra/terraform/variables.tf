@@ -21,3 +21,9 @@ variable "members" {
   description = "School accounts of the group. They read bronze and land files in it (infra/iam.md); nothing else in this file grants a person anything."
   type        = list(string)
 }
+
+variable "dataset_owner" {
+  description = "The member who created the BigQuery datasets in lessons 4-5 and keeps OWNER on them (infra/iam.md). The other members are WRITER."
+  type        = string
+  default     = "ymartini@albertschool.com"
+}

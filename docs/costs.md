@@ -141,6 +141,8 @@ runs.
 - **`load_warehouse`'s jobs** (`bq load` and a row count per table) carry no
   label. Batch loads are free; the 7 row counts are billed at BigQuery's
   10 MiB minimum each, about 70 MiB a day.
+- **Data Catalog resources take no labels** (lesson 10): the taxonomy and its
+  policy tags cannot carry the convention. They cost nothing.
 - **Nothing enforces the convention.** A resource made in the console, or a
   query run by hand, has no label. Only an organisation policy on tags could
   refuse it, and we have no organisation (ADR-0009).

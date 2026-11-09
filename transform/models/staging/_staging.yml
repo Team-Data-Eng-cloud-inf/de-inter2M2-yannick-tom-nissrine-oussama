@@ -7,7 +7,11 @@ models:
       - name: order_id
         data_tests: [unique, not_null]
       - name: buyer_id
-        data_tests: [not_null]
+        description: NULL only for a buyer who asked to be erased (buyer_erased, docs/runbooks/erasure.md).
+        data_tests:
+          - not_null:
+              config:
+                where: "not buyer_erased"
       - name: order_date
         data_tests: [not_null]
 

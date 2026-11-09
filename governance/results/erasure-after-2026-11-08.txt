@@ -1,0 +1,21 @@
+# Trace of buyer sha256 00002742bb1896787df323b0348220b80e1217cd7368a0b5167fba26dfe7faae, 2026-11-08 22:13
+
+layer | place | rows
+warehouse | ytno_warehouse.orders (buyer_id) | 2
+warehouse | ytno_warehouse.order_items (their order_ids) | 2
+warehouse | ytno_warehouse.review (buyer_id, free text) | 1
+warehouse | ytno_warehouse.customer_shipping (c_id) | 3
+warehouse | ytno_warehouse.shipping_details (their address_ids) | 3
+warehouse, lesson 4 copy | ytno_warehouse.orders_p | 2
+warehouse, lesson 4 copy | ytno_warehouse.orders_pd | 2
+warehouse, lesson 4 copy | ytno_warehouse.review_c | 1
+bronze via external table | ytno_warehouse.ext_clickstream (buyer_id) | 4
+silver | ytno_silver.stg_orders (buyer_id) | 0
+silver | ytno_silver.stg_orders (their orders, any buyer_id) | 2
+silver | ytno_silver.int_orders_deduplicated (buyer_id) | 0
+silver | ytno_silver.stg_review (buyer_id) | 0
+silver | ytno_silver.stg_customer_shipping (c_id) | 0
+silver | ytno_silver.stg_shipping_details (their address_ids) | 0
+silver | ytno_silver.int_buyer_country (c_id) | 0
+gold | ytno_gold.fct_order_items (their order_ids, no person column) | 1
+gold | ytno_gold.fct_order_items: their country (ZZ = unlinked) | ZZ

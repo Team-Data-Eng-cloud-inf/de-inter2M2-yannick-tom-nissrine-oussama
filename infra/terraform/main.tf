@@ -80,6 +80,25 @@ resource "google_bigquery_dataset" "warehouse" {
   description = "Bronze working set, tuned tables and the daily-demand view (lesson 4)"
   labels      = { layer = "warehouse" }
   location    = upper(var.region)
+
+  # Lesson 10: the complete list of who holds this dataset. Declaring access
+  # makes Terraform authoritative for it: projectReaders and projectWriters,
+  # BigQuery's defaults, are removed (governance.tf, docs/governance.md).
+  access {
+    role          = "OWNER"
+    special_group = "projectOwners"
+  }
+  access {
+    role          = "OWNER"
+    user_by_email = var.dataset_owner
+  }
+  dynamic "access" {
+    for_each = local.dataset_writers
+    content {
+      role          = "WRITER"
+      user_by_email = access.value
+    }
+  }
 }
 
 # dbt staging and intermediate views: one agreed version of each record (L05).
@@ -88,6 +107,25 @@ resource "google_bigquery_dataset" "silver" {
   dataset_id = "${var.prefix}_silver"
   location   = upper(var.region)
   labels     = { layer = "silver" }
+
+  # Lesson 10: the complete list of who holds this dataset. Declaring access
+  # makes Terraform authoritative for it: projectReaders and projectWriters,
+  # BigQuery's defaults, are removed (governance.tf, docs/governance.md).
+  access {
+    role          = "OWNER"
+    special_group = "projectOwners"
+  }
+  access {
+    role          = "OWNER"
+    user_by_email = var.dataset_owner
+  }
+  dynamic "access" {
+    for_each = local.dataset_writers
+    content {
+      role          = "WRITER"
+      user_by_email = access.value
+    }
+  }
 }
 
 # dbt marts at declared, tested grains: the only layer consumers read (L05).
@@ -96,4 +134,23 @@ resource "google_bigquery_dataset" "gold" {
   dataset_id = "${var.prefix}_gold"
   location   = upper(var.region)
   labels     = { layer = "gold" }
+
+  # Lesson 10: the complete list of who holds this dataset. Declaring access
+  # makes Terraform authoritative for it: projectReaders and projectWriters,
+  # BigQuery's defaults, are removed (governance.tf, docs/governance.md).
+  access {
+    role          = "OWNER"
+    special_group = "projectOwners"
+  }
+  access {
+    role          = "OWNER"
+    user_by_email = var.dataset_owner
+  }
+  dynamic "access" {
+    for_each = local.dataset_writers
+    content {
+      role          = "WRITER"
+      user_by_email = access.value
+    }
+  }
 }

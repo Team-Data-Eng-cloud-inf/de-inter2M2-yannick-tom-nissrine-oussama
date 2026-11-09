@@ -1,0 +1,210 @@
+## 1. Columns, per table (dataset | table | type | column | data type | policy tags)
+
+ytno_gold | daily_demand_published | TABLE | order_date | DATE | 
+ytno_gold | daily_demand_published | TABLE | p_id | STRING | 
+ytno_gold | daily_demand_published | TABLE | country_code | STRING | 
+ytno_gold | daily_demand_published | TABLE | units_sold | INTEGER | 
+ytno_gold | daily_demand_published | TABLE | revenue_eur | NUMERIC | 
+ytno_gold | daily_demand_published | TABLE | order_lines | INTEGER | 
+ytno_gold | daily_demand_published | TABLE | published_at | TIMESTAMP | 
+ytno_gold | dim_country | TABLE | country_code | STRING | 
+ytno_gold | dim_country | TABLE | country_name | STRING | 
+ytno_gold | dim_date | TABLE | date_day | DATE | 
+ytno_gold | dim_date | TABLE | iso_year | INTEGER | 
+ytno_gold | dim_date | TABLE | iso_week | INTEGER | 
+ytno_gold | dim_date | TABLE | month | INTEGER | 
+ytno_gold | dim_date | TABLE | quarter | INTEGER | 
+ytno_gold | dim_date | TABLE | year | INTEGER | 
+ytno_gold | dim_date | TABLE | day_of_week | STRING | 
+ytno_gold | dim_date | TABLE | is_weekend | BOOLEAN | 
+ytno_gold | dim_product | TABLE | p_id | STRING | 
+ytno_gold | dim_product | TABLE | p_name | STRING | 
+ytno_gold | dim_product | TABLE | category_id | INTEGER | 
+ytno_gold | dim_product | TABLE | catalogue_price | BIGNUMERIC | 
+ytno_gold | dim_product | TABLE | review_count | INTEGER | 
+ytno_gold | dim_product | TABLE | avg_rating | FLOAT | 
+ytno_gold | fct_daily_demand | TABLE | p_id | STRING | 
+ytno_gold | fct_daily_demand | TABLE | country_code | STRING | 
+ytno_gold | fct_daily_demand | TABLE | order_date | DATE | 
+ytno_gold | fct_daily_demand | TABLE | units_sold | INTEGER | 
+ytno_gold | fct_daily_demand | TABLE | revenue_eur | NUMERIC | 
+ytno_gold | fct_daily_demand | TABLE | order_lines | INTEGER | 
+ytno_gold | fct_order_items | TABLE | order_id | INTEGER | 
+ytno_gold | fct_order_items | TABLE | p_id | STRING | 
+ytno_gold | fct_order_items | TABLE | order_date | DATE | 
+ytno_gold | fct_order_items | TABLE | country_code | STRING | 
+ytno_gold | fct_order_items | TABLE | qty | INTEGER | 
+ytno_gold | fct_order_items | TABLE | unit_price | NUMERIC | 
+ytno_gold | fct_order_items | TABLE | revenue | NUMERIC | 
+ytno_silver | int_buyer_country | VIEW | c_id | STRING | 
+ytno_silver | int_buyer_country | VIEW | country_code | STRING | 
+ytno_silver | int_buyer_country | VIEW | country_name | STRING | 
+ytno_silver | int_orders_deduplicated | TABLE | order_id | INTEGER | 
+ytno_silver | int_orders_deduplicated | TABLE | buyer_id | STRING | 
+ytno_silver | int_orders_deduplicated | TABLE | payment_id | INTEGER | 
+ytno_silver | int_orders_deduplicated | TABLE | order_date | DATE | 
+ytno_silver | int_orders_deduplicated | TABLE | is_twin | BOOLEAN | 
+ytno_silver | int_product_ratings | VIEW | p_id | STRING | 
+ytno_silver | int_product_ratings | VIEW | review_count | INTEGER | 
+ytno_silver | int_product_ratings | VIEW | avg_rating | FLOAT | 
+ytno_silver | stg_customer_shipping | VIEW | address_id | INTEGER | 
+ytno_silver | stg_customer_shipping | VIEW | c_id | STRING | 
+ytno_silver | stg_customer_shipping | VIEW | is_default | BOOLEAN | 
+ytno_silver | stg_order_items | TABLE | order_id | INTEGER | 
+ytno_silver | stg_order_items | TABLE | p_id | STRING | 
+ytno_silver | stg_order_items | TABLE | qty | INTEGER | 
+ytno_silver | stg_order_items | TABLE | unit_price | NUMERIC | 
+ytno_silver | stg_orders | VIEW | order_id | INTEGER | 
+ytno_silver | stg_orders | VIEW | buyer_id | STRING | 
+ytno_silver | stg_orders | VIEW | payment_id | INTEGER | 
+ytno_silver | stg_orders | VIEW | discount_id | INTEGER | 
+ytno_silver | stg_orders | VIEW | order_date | DATE | 
+ytno_silver | stg_product | TABLE | p_id | STRING | 
+ytno_silver | stg_product | TABLE | p_name | STRING | 
+ytno_silver | stg_product | TABLE | catalogue_price | BIGNUMERIC | 
+ytno_silver | stg_product | TABLE | stock_qty | INTEGER | 
+ytno_silver | stg_product | TABLE | category_id | INTEGER | 
+ytno_silver | stg_product_reviews | VIEW | p_id | STRING | 
+ytno_silver | stg_product_reviews | VIEW | review_id | INTEGER | 
+ytno_silver | stg_review | VIEW | review_id | INTEGER | 
+ytno_silver | stg_review | VIEW | buyer_id | STRING | 
+ytno_silver | stg_review | VIEW | review_text | STRING | 
+ytno_silver | stg_review | VIEW | review_title | STRING | 
+ytno_silver | stg_review | VIEW | rating | INTEGER | 
+ytno_silver | stg_review | VIEW | seller_product_flag | STRING | 
+ytno_silver | stg_shipping_details | VIEW | address_id | INTEGER | 
+ytno_silver | stg_shipping_details | VIEW | country_name | STRING | 
+ytno_silver | stg_shipping_details | VIEW | country_code | STRING | 
+ytno_warehouse | customer_shipping | TABLE | address_id | INTEGER | 
+ytno_warehouse | customer_shipping | TABLE | c_id | STRING | 
+ytno_warehouse | customer_shipping | TABLE | is_default | STRING | 
+ytno_warehouse | customer_shipping | TABLE | _extracted_at | STRING | 
+ytno_warehouse | customer_shipping | TABLE | ingest_date | DATE | 
+ytno_warehouse | ext_clickstream | EXTERNAL | schema_version | INTEGER | 
+ytno_warehouse | ext_clickstream | EXTERNAL | event_id | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | event_type | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | event_time | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | emitted_at | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | session_id | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | buyer_id | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | p_id | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | price | FLOAT | 
+ytno_warehouse | ext_clickstream | EXTERNAL | qty | INTEGER | 
+ytno_warehouse | ext_clickstream | EXTERNAL | order_id | INTEGER | 
+ytno_warehouse | ext_clickstream | EXTERNAL | payment_method | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | amount | FLOAT | 
+ytno_warehouse | ext_clickstream | EXTERNAL | currency | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | items | RECORD | 
+ytno_warehouse | ext_clickstream | EXTERNAL | _kafka_partition | INTEGER | 
+ytno_warehouse | ext_clickstream | EXTERNAL | _kafka_offset | INTEGER | 
+ytno_warehouse | ext_clickstream | EXTERNAL | _received_at | STRING | 
+ytno_warehouse | ext_clickstream | EXTERNAL | event_date | DATE | 
+ytno_warehouse | mv_daily_demand | MATERIALIZED_VIEW | order_date | DATE | 
+ytno_warehouse | mv_daily_demand | MATERIALIZED_VIEW | p_id | STRING | 
+ytno_warehouse | mv_daily_demand | MATERIALIZED_VIEW | units | INTEGER | 
+ytno_warehouse | mv_daily_demand | MATERIALIZED_VIEW | order_lines | INTEGER | 
+ytno_warehouse | mv_daily_demand | MATERIALIZED_VIEW | revenue | NUMERIC | 
+ytno_warehouse | order_items | TABLE | order_id | INTEGER | 
+ytno_warehouse | order_items | TABLE | p_id | STRING | 
+ytno_warehouse | order_items | TABLE | qty | INTEGER | 
+ytno_warehouse | order_items | TABLE | price_at_purchase | STRING | 
+ytno_warehouse | order_items | TABLE | _extracted_at | STRING | 
+ytno_warehouse | order_items | TABLE | order_month | STRING | 
+ytno_warehouse | order_items_p | TABLE | order_id | INTEGER | 
+ytno_warehouse | order_items_p | TABLE | p_id | STRING | 
+ytno_warehouse | order_items_p | TABLE | qty | INTEGER | 
+ytno_warehouse | order_items_p | TABLE | price_at_purchase | STRING | 
+ytno_warehouse | order_items_p | TABLE | order_date | DATE | 
+ytno_warehouse | orders | TABLE | order_id | INTEGER | 
+ytno_warehouse | orders | TABLE | buyer_id | STRING | 
+ytno_warehouse | orders | TABLE | discount_id | INTEGER | 
+ytno_warehouse | orders | TABLE | payment_id | INTEGER | 
+ytno_warehouse | orders | TABLE | order_date | DATE | 
+ytno_warehouse | orders | TABLE | _extracted_at | STRING | 
+ytno_warehouse | orders | TABLE | order_month | STRING | 
+ytno_warehouse | orders_p | TABLE | order_id | INTEGER | 
+ytno_warehouse | orders_p | TABLE | buyer_id | STRING | 
+ytno_warehouse | orders_p | TABLE | discount_id | INTEGER | 
+ytno_warehouse | orders_p | TABLE | payment_id | INTEGER | 
+ytno_warehouse | orders_p | TABLE | order_date | DATE | 
+ytno_warehouse | orders_p | TABLE | _extracted_at | STRING | 
+ytno_warehouse | orders_p | TABLE | order_month | STRING | 
+ytno_warehouse | orders_pd | TABLE | order_id | INTEGER | 
+ytno_warehouse | orders_pd | TABLE | buyer_id | STRING | 
+ytno_warehouse | orders_pd | TABLE | discount_id | INTEGER | 
+ytno_warehouse | orders_pd | TABLE | payment_id | INTEGER | 
+ytno_warehouse | orders_pd | TABLE | order_date | DATE | 
+ytno_warehouse | orders_pd | TABLE | _extracted_at | STRING | 
+ytno_warehouse | orders_pd | TABLE | order_month | STRING | 
+ytno_warehouse | product | TABLE | p_id | STRING | 
+ytno_warehouse | product | TABLE | p_name | STRING | 
+ytno_warehouse | product | TABLE | p_desc | STRING | 
+ytno_warehouse | product | TABLE | price | STRING | 
+ytno_warehouse | product | TABLE | qty | INTEGER | 
+ytno_warehouse | product | TABLE | category_id | INTEGER | 
+ytno_warehouse | product | TABLE | _extracted_at | STRING | 
+ytno_warehouse | product | TABLE | ingest_date | DATE | 
+ytno_warehouse | product_reviews | TABLE | p_id | STRING | 
+ytno_warehouse | product_reviews | TABLE | review_id | INTEGER | 
+ytno_warehouse | product_reviews | TABLE | _extracted_at | STRING | 
+ytno_warehouse | product_reviews | TABLE | ingest_date | DATE | 
+ytno_warehouse | review | TABLE | review_id | INTEGER | 
+ytno_warehouse | review | TABLE | buyer_id | STRING | 
+ytno_warehouse | review | TABLE | r_desc | STRING | 
+ytno_warehouse | review | TABLE | title | STRING | 
+ytno_warehouse | review | TABLE | rating | INTEGER | 
+ytno_warehouse | review | TABLE | seller_product_flag | STRING | 
+ytno_warehouse | review | TABLE | _extracted_at | STRING | 
+ytno_warehouse | review | TABLE | ingest_date | DATE | 
+ytno_warehouse | review_c | TABLE | review_id | INTEGER | 
+ytno_warehouse | review_c | TABLE | buyer_id | STRING | 
+ytno_warehouse | review_c | TABLE | r_desc | STRING | 
+ytno_warehouse | review_c | TABLE | title | STRING | 
+ytno_warehouse | review_c | TABLE | rating | INTEGER | 
+ytno_warehouse | review_c | TABLE | seller_product_flag | STRING | 
+ytno_warehouse | review_c | TABLE | _extracted_at | STRING | 
+ytno_warehouse | review_c | TABLE | ingest_date | DATE | 
+ytno_warehouse | shipping_details | TABLE | address_id | INTEGER | 
+ytno_warehouse | shipping_details | TABLE | street_address | STRING | 
+ytno_warehouse | shipping_details | TABLE | city | STRING | 
+ytno_warehouse | shipping_details | TABLE | state | STRING | 
+ytno_warehouse | shipping_details | TABLE | zip | STRING | 
+ytno_warehouse | shipping_details | TABLE | country | STRING | 
+ytno_warehouse | shipping_details | TABLE | phone | STRING | 
+ytno_warehouse | shipping_details | TABLE | _extracted_at | STRING | 
+ytno_warehouse | shipping_details | TABLE | ingest_date | DATE | 
+
+## 2. Who has access to each dataset (dataset access entries)
+
+ytno_gold | WRITER | specialGroup | projectWriters
+ytno_gold | WRITER | userByEmail | nifegh@albertschool.com
+ytno_gold | WRITER | userByEmail | ooubenal@albertschool.com
+ytno_gold | WRITER | userByEmail | tbouillaguet@albertschool.com
+ytno_gold | OWNER | specialGroup | projectOwners
+ytno_gold | OWNER | userByEmail | ymartini@albertschool.com
+ytno_gold | READER | specialGroup | projectReaders
+ytno_silver | WRITER | specialGroup | projectWriters
+ytno_silver | WRITER | userByEmail | nifegh@albertschool.com
+ytno_silver | WRITER | userByEmail | ooubenal@albertschool.com
+ytno_silver | WRITER | userByEmail | tbouillaguet@albertschool.com
+ytno_silver | OWNER | specialGroup | projectOwners
+ytno_silver | OWNER | userByEmail | ymartini@albertschool.com
+ytno_silver | READER | specialGroup | projectReaders
+ytno_warehouse | WRITER | specialGroup | projectWriters
+ytno_warehouse | WRITER | userByEmail | nifegh@albertschool.com
+ytno_warehouse | WRITER | userByEmail | ooubenal@albertschool.com
+ytno_warehouse | WRITER | userByEmail | tbouillaguet@albertschool.com
+ytno_warehouse | OWNER | specialGroup | projectOwners
+ytno_warehouse | OWNER | userByEmail | ymartini@albertschool.com
+ytno_warehouse | READER | specialGroup | projectReaders
+
+## 3. Data Catalog taxonomies in the project
+
+projects/data-engineering-i2/locations/europe-west1/taxonomies/3617121305362497094 | albert-marketplace-pii | ['FINE_GRAINED_ACCESS_CONTROL']
+projects/data-engineering-i2/locations/europe-west1/taxonomies/6145859168720860006 | group2-data-classification | ['FINE_GRAINED_ACCESS_CONTROL']
+projects/data-engineering-i2/locations/europe-west1/taxonomies/7684880768531297804 | group4-data-classes | ['FINE_GRAINED_ACCESS_CONTROL']
+projects/data-engineering-i2/locations/europe-west1/taxonomies/6841515207821272684 | marketplace-pii-fl | ['FINE_GRAINED_ACCESS_CONTROL']
+projects/data-engineering-i2/locations/europe-west1/taxonomies/6518278598737547425 | nahel-l10-governance-demo | ['FINE_GRAINED_ACCESS_CONTROL']
+projects/data-engineering-i2/locations/europe-west1/taxonomies/8962425226052433792 | navy-data-classification | ['FINE_GRAINED_ACCESS_CONTROL']
+projects/data-engineering-i2/locations/europe-west1/taxonomies/6016343366573638177 | toes-data-classes | ['FINE_GRAINED_ACCESS_CONTROL']
+projects/data-engineering-i2/locations/europe-west1/taxonomies/1090842938825499750 | weiling-marketplace-pii | ['FINE_GRAINED_ACCESS_CONTROL']

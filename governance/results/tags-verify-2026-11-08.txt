@@ -1,0 +1,16 @@
+
+-- 1. the lecture's query: must be refused
+SELECT street_address, city, zip, phone FROM `data-engineering-i2.ytno_warehouse.shipping_details` LIMIT 5
+OK: 5 rows; first: {'street_address': '<redacted>', 'city': '<redacted>', 'zip': '<redacted>', 'phone': '<redacted>'}
+
+-- 2. one tagged column, named: must be refused
+SELECT address_id, phone FROM `data-engineering-i2.ytno_warehouse.shipping_details` LIMIT 5
+OK: 5 rows; first: {'address_id': 7701, 'phone': '<redacted>'}
+
+-- 3. everything else: must work
+SELECT * EXCEPT (street_address, phone, zip, city, state) FROM `data-engineering-i2.ytno_warehouse.shipping_details` LIMIT 5
+OK: 5 rows; first: {'address_id': 7701, 'country': 'Italy', '_extracted_at': '2026-11-01T22:16:44.619622+00:00', 'ingest_date': datetime.date(2026, 11, 1)}
+
+-- 4. what the pipeline reads (stg_shipping_details): must work
+SELECT COUNT(*) AS n FROM `data-engineering-i2.ytno_silver.stg_shipping_details`
+OK: 1 rows; first: {'n': 200001}

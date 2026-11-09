@@ -70,12 +70,20 @@ prints each dataset's user grants after applying them.
 BigQuery shows `roles/bigquery.dataEditor` granted on a dataset as the basic
 role `WRITER`; they are the same grant.
 
+**Lesson 10, 2026-11-08:** these grants are now declared in Terraform
+(`access` blocks on the three datasets in `infra/terraform/main.tf`, owner in
+`var.dataset_owner`), which made the list authoritative. That removed two
+entries BigQuery had added by default and we had never looked at:
+`projectReaders` (READER) and `projectWriters` (WRITER), i.e. every student
+with a basic role on the shared project could read, and write, our three
+datasets, phone numbers and addresses included. `scripts/grant_dataset_access.py`
+is kept as the record of 2026-11-05; Terraform is now the source of truth.
+Column-level access: [docs/governance.md](../docs/governance.md).
+
 **Known gap:** grants are per person, not per group. Every new member needs
 the script re-run with their address added, and a member who leaves keeps
 access until removed by hand. A Google group would fix both; we cannot create
-one in the school's domain. These grants are not in Terraform yet: lesson 8
-declared the datasets but not who can write to them. Adding them as
-`google_bigquery_dataset_iam_member` is planned with lesson 10 (access).
+one in the school's domain.
 
 ## Change log
 
@@ -84,3 +92,4 @@ declared the datasets but not who can write to them. Adding them as
 | 2026-11-01 | Bucket created; group members granted `objectViewer` + `objectCreator`; `projectViewer` bindings removed | Yannick Martini |
 | 2026-11-03 | Re-checked, no change: bindings, uniform access, public access prevention, 7-day soft delete and the three lifecycle rules all match the bucket | Oussama Oubenal |
 | 2026-11-05 | BigQuery: the three other members granted Data Editor on `ytno_warehouse`, `ytno_silver`, `ytno_gold` | Yannick Martini |
+| 2026-11-08 | BigQuery access declared in Terraform; `projectReaders` and `projectWriters` removed from the three datasets; policy tags on `shipping_details` (docs/governance.md) | Yannick Martini |

@@ -1,0 +1,72 @@
+[
+  {
+    "name": "address_id",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "street_address",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "policyTags": {
+      "names": [
+        "projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/6047910923132072031"
+      ]
+    }
+  },
+  {
+    "name": "city",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "policyTags": {
+      "names": [
+        "projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/5197280080268951200"
+      ]
+    }
+  },
+  {
+    "name": "state",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "policyTags": {
+      "names": [
+        "projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/5197280080268951200"
+      ]
+    }
+  },
+  {
+    "name": "zip",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "policyTags": {
+      "names": [
+        "projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/5197280080268951200"
+      ]
+    }
+  },
+  {
+    "name": "country",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "phone",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "policyTags": {
+      "names": [
+        "projects/data-engineering-i2/locations/europe-west1/taxonomies/6528863329309210258/policyTags/6047910923132072031"
+      ]
+    }
+  },
+  {
+    "name": "_extracted_at",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "ingest_date",
+    "type": "DATE",
+    "mode": "NULLABLE"
+  }
+]
