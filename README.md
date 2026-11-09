@@ -1,25 +1,50 @@
-# Albert's Marketplace data platform: group repo
+# Albert's Marketplace data platform
 
-This repository is your group's data platform for **Albert's Marketplace**, the
-fictional European beauty marketplace of the Data Engineering & Cloud
-Infrastructure course (MSA-DAT09-02, Albert School).
+The data platform of **Albert's Marketplace**, a European online marketplace
+for beauty products (the case study of the Data Engineering & Cloud
+Infrastructure course, MSA-DAT09-02, Albert School). Group `ytno`.
 
-It starts almost empty. Every lesson adds a layer on top of the previous one. By
-the end of the course it holds the platform your group defends orally:
-- ingestion
-- a bronze, silver and gold warehouse
-- containerised jobs and orchestration
-- infrastructure as code
-- cost controls and a security baseline
+**What it does.** Every day, without anyone at the keyboard, it copies the
+shop's orders, products, reviews and addresses from its PostgreSQL database
+and its live clickstream from Kafka into a lake on Cloud Storage (bronze),
+loads them into BigQuery, and rebuilds a cleaned silver layer and two star
+schemas in gold with dbt. Passwords and card numbers never leave the shop;
+customers' personal data never reaches gold.
+
+**Who it is for.**
+- The **ML team**, who forecast demand from units sold per product, per
+  country, per day (`ytno_gold.fct_daily_demand`).
+- The **analysts**, who need one agreed revenue figure instead of one per
+  report, without querying the database that takes customers' orders
+  (`ytno_gold.fct_order_items`).
+
+**How it runs.** An Airflow DAG, `ytno_daily`, runs it once a day:
+
+```
+[ingest_postgres, ingest_clickstream] >> load_warehouse >> dbt_silver >> dbt_gold
+```
+
+Gold is only rebuilt when every silver test passed; a task that fails for the
+last time posts an alert to the group's Discord. The infrastructure is
+declared in Terraform, every resource carries the cost labels, and personal
+columns are protected by policy tags.
+
+**Demo video:** *link added before the defence.*
+
+**Start here:** [architecture and diagram](docs/architecture.md) ·
+[decisions (ADRs)](docs/adr/README.md) · [run it on a new machine](#run-it-on-a-new-machine) ·
+[run it on a schedule](orchestration/README.md) · [when it fails](docs/runbooks/failed-run.md)
 
 ## Team
 
 | Name | GitHub | Role |
 |---|---|---|
-| Yannick Martini | YannickMartini-hub | |
-| Tom Bouillaguet | tbouillaguet-max | |
-| Oussama Oubenal | ooubenal-code | |
-| Nissrine Ifegh | niss-if | |
+| Yannick Martini | YannickMartini-hub | Architecture, bronze layout, ingestion, warehouse, dbt, images, FinOps measurements, governance (L01–L06, L09, L10) |
+| Tom Bouillaguet | tbouillaguet-max | Infrastructure as code: Terraform, remote state, CI (L08) |
+| Oussama Oubenal | ooubenal-code | Orchestration: the Airflow DAG, quality gate, alerting, back-fill, runbook (L07); checks of bronze (L02) and of policy tags in production (L10) |
+| Nissrine Ifegh | niss-if | Cost attribution and FinOps (L09) |
+
+Who defends which decision at the oral: [docs/adr/README.md](docs/adr/README.md#who-defends-which-decision).
 
 ## Run it on a new machine
 
@@ -93,23 +118,20 @@ container.
 Desktop. `403` or `denied` on pull → step 2 again, with your school account.
 `could not find default credentials` → `gcloud auth application-default login`.
 
-## How this repo grows
+## What was built, lesson by lesson
 
-| Lesson | What your group adds | Where |
+| Lesson | What is in the repository | Read first |
 |---|---|---|
-| L01 · Architecture decision frame | Data-flow matrix, first ADR, architecture diagram v1, star schema sketch | `docs/` |
-| L02 · Object storage foundations | Bronze layer on Cloud Storage, data dictionary v1 | `docs/` |
-| L03 · Batch, streaming, CDC | Ingestion pipelines | `ingestion/` |
-| L04 · SQL warehouses | Warehouse tables, three costed queries | `docs/` |
-| L05 · dbt and the medallion pattern | Silver and gold models, tests | `transform/` |
-| L06 · Packaging data jobs | Dockerfiles for the ingestion job and dbt | `ingestion/`, `transform/` |
-| L07 · Airflow | A scheduled DAG | `orchestration/` |
-| L08 · Terraform | The platform as code, `terraform plan` in CI | `infra/`, `.github/workflows/` |
-| L09 · FinOps | Labels, a budget alert, one measured optimisation | `infra/`, `docs/` |
-| L10 · Security and governance | Least-privilege access, PII redaction, data classification | `infra/`, `transform/`, `docs/` |
-
-Starter files for later lessons arrive as **pull requests** opened by the
-teaching team. Review and merge them like any other change.
+| L01 · Architecture | Data-flow matrix, two-tier architecture, star schema sketch | [architecture](docs/architecture.md), [data flows](docs/data-flows.md), [ADR-0001](docs/adr/0001-target-architecture.md) |
+| L02 · Object storage | Bronze bucket in `europe-west1`, partitioned Parquet, lifecycle, access, data dictionary | [ADR-0002](docs/adr/0002-bronze-layout.md), [data dictionary](docs/data-dictionary.md), [iam](infra/iam.md) |
+| L03 · Ingestion | Connector (7 tables, secret columns blocked), hand-written extractor, Kafka consumer with a dead-letter queue | [ingestion](ingestion/README.md), [failure modes](docs/ingestion-failure-modes.md), [ADR-0003](docs/adr/0003-ingestion-modes.md) |
+| L04 · Warehouse | Bronze in native BigQuery tables, partitioning and clustering measured, daily-demand materialised view, 1 GiB cap | [warehouse tuning](docs/warehouse-tuning.md), [ADR-0004](docs/adr/0004-warehouse-pricing.md), [slow-query runbook](docs/runbooks/slow-query.md) |
+| L05 · dbt | Silver and gold in `transform/`, a test per grain, relationships across the star | [acceptance criteria](docs/acceptance-criteria.md), [lineage](docs/lineage.md), [ADR-0005](docs/adr/0005-materialisations.md) |
+| L06 · Images | `ytno-ingestion` and `ytno-dbt`, pinned, tagged `<date>-<sha>`, reproduced byte for byte | [reproduce](docs/reproduce.md), [ADR-0006](docs/adr/0006-image-tags.md) |
+| L07 · Orchestration | The daily DAG, idempotent tasks, Discord alert, a gate that locks gold, a back-fill | [orchestration](docs/orchestration.md), [failed-run runbook](docs/runbooks/failed-run.md), [ADR-0007](docs/adr/0007-idempotency.md) |
+| L08 · Terraform | Bucket, datasets and service account as code, remote state, `fmt` and `validate` in CI, a caught drift | [infra](docs/infra.md), [ADR-0008](docs/adr/0008-remote-state.md) |
+| L09 · FinOps | Label convention on every resource and dbt job, largest cost, one measured saving, ledger | [costs](docs/costs.md), [ADR-0009](docs/adr/0009-cost-attribution.md) |
+| L10 · Governance | A class and an owner for every column, access matrix, policy tags, a tested erasure | [governance](docs/governance.md), [erasure runbook](docs/runbooks/erasure.md), [ADR-0010](docs/adr/0010-data-classification.md) |
 
 ## How we work
 
@@ -132,12 +154,15 @@ docs/
   data-flows.md      data-flow matrix
   adr/               architecture decision records
   model/             dimensional model sketches
+  runbooks/          what to do when a query is slow, a run fails, a customer asks to be erased
 ingestion/           from L03: pipelines into bronze, and their Dockerfile (L06)
 warehouse/           from L04: BigQuery load, tuning and measurements
 transform/           from L05: the dbt project, and its Dockerfile (L06)
 scripts/             from L06: release, reproduce and prune the images
-orchestration/       from L07
-infra/               from L08
+orchestration/       from L07: the Airflow DAG
+infra/               from L02: lifecycle and access; from L08: Terraform
+finops/              from L09: cost measurement scripts and their outputs
+governance/          from L10: classification, policy tags, erasure and audit scripts
 ```
 
 ## Data
