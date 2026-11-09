@@ -42,7 +42,7 @@ flowchart LR
 
   subgraph DWH["BigQuery · europe-west1 · dbt in image ytno-dbt (L06)"]
     WH[("ytno_warehouse · L04<br/>7 native tables from bronze/postgres<br/>orders_p, order_items_p: month partitions<br/>mv_daily_demand · ext_clickstream<br/>cap 1 GiB per query")]
-    SLV[("Silver · ytno_silver · L05<br/>dbt: 7 staging, 3 intermediate<br/>views, 3 most-read as tables (L09)<br/>deduplicated, typed, twins flagged")]
+    SLV[("Silver · ytno_silver · L05<br/>dbt: 8 staging, 3 intermediate<br/>views, 3 most-read as tables (L09)<br/>erasure list (L10)<br/>deduplicated, typed, twins flagged")]
     GLD[("Gold · ytno_gold · L05<br/>dbt tables: fct_order_items, fct_daily_demand<br/>dim_product, dim_date, dim_country<br/>58 tests on every build")]
   end
 
