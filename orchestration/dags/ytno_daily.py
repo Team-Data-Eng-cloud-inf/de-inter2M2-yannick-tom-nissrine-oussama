@@ -50,7 +50,8 @@ state = Mount(source=f"{HOST_DIR}/state/ingestion", target="/app/ingestion/state
               type="bind")
 # The dbt project from the repository, read-only, over the copy baked into the
 # image: the DAG runs the models and tests that are committed, including the
-# lesson 7 gate (transform/tests/assert_order_lines_have_a_product.sql).
+# lesson 7 gate (the relationships test on stg_order_items.p_id, in
+# transform/models/staging/_staging.yml).
 # Tagged schemas (lesson 10, docs/governance.md), read-only. A load with
 # --replace takes its schema from the Parquet file, which has no policy tag, so
 # every run would silently remove the column protection; load_warehouse puts
